@@ -29,15 +29,15 @@ public sealed record RiskEvaluationRequest
     public string? DeviceFingerprint { get; init; }
 }
 
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "status")]
-[JsonDerivedType(typeof(Approved), "APPROVED")]
-[JsonDerivedType(typeof(Rejected), "REJECTED")]
-[JsonDerivedType(typeof(ManualReviewRequired), "MANUAL_REVIEW")]
+[JsonConverter(typeof(RiskDecisionJsonConverterFactory))]
 public abstract record RiskDecision
 {
+    [JsonConverter(typeof(RiskDecisionJsonConverterFactory))]
     public sealed record Approved(double RiskScore, string RoutingTier, long EvaluationMicros) : RiskDecision;
 
+    [JsonConverter(typeof(RiskDecisionJsonConverterFactory))]
     public sealed record Rejected(double RiskScore, string ReasonCode, string Description, long EvaluationMicros) : RiskDecision;
 
+    [JsonConverter(typeof(RiskDecisionJsonConverterFactory))]
     public sealed record ManualReviewRequired(double RiskScore, string ReviewQueue, string Reason, long EvaluationMicros) : RiskDecision;
 }

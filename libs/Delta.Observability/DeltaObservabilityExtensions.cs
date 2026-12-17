@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
 using Delta.Common.Domain;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -17,6 +16,7 @@ using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using System.Text.Json.Serialization.Metadata;
 
 namespace Delta.Observability;
 
@@ -35,7 +35,7 @@ public static class DeltaObservabilityExtensions
         services.AddExceptionHandler<DeltaProblemDetailsExceptionHandler>();
         services.AddHealthChecks();
 
-        services.Configure<ApiBehaviorOptions>(options =>
+        services.PostConfigure<ApiBehaviorOptions>(options =>
         {
             options.InvalidModelStateResponseFactory = actionContext =>
             {
@@ -76,6 +76,11 @@ public static class DeltaObservabilityExtensions
         services.ConfigureHttpJsonOptions(options =>
         {
             ApplyJsonOptions(options.SerializerOptions);
+        });
+        services.AddControllers();
+        services.PostConfigure<Microsoft.AspNetCore.Mvc.JsonOptions>(options =>
+        {
+            ApplyJsonOptions(options.JsonSerializerOptions);
         });
 
         var otlpEnabled = builder.Configuration.GetValue("Delta:Observability:OtlpEnabled", false);
@@ -151,9 +156,7 @@ public static class DeltaObservabilityExtensions
         target.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
         target.PropertyNameCaseInsensitive = true;
         target.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
-        target.TypeInfoResolver = JsonTypeInfoResolver.Combine(
-            DeltaJsonContext.Default,
-            new DefaultJsonTypeInfoResolver());
+        target.TypeInfoResolver = DeltaJson.Options.TypeInfoResolver;
     }
 
     private static void ConfigureExporter(OtlpExporterOptions options, Uri? endpoint)

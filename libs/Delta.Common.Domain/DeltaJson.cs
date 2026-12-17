@@ -8,7 +8,12 @@ public static class DeltaJson
 {
     public static JsonSerializerOptions Options { get; } = CreateOptions();
 
-    private static JsonSerializerOptions CreateOptions()
+    public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, Options);
+
+    public static T? Deserialize<T>(string? json) =>
+        string.IsNullOrWhiteSpace(json) ? default : JsonSerializer.Deserialize<T>(json, Options);
+
+    public static JsonSerializerOptions CreateOptions()
     {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
         {
@@ -44,3 +49,27 @@ public static class DeltaJson
 [JsonSerializable(typeof(TenantSettlementSummaryDto))]
 [JsonSerializable(typeof(Dictionary<string, string>))]
 public sealed partial class DeltaJsonContext : JsonSerializerContext;
+
+public static class RiskDecisionJson
+{
+    public static void AddDiscriminator(JsonTypeInfo typeInfo)
+    {
+        if (typeInfo.Type != typeof(RiskDecision))
+        {
+            return;
+        }
+
+        typeInfo.PolymorphismOptions = new JsonPolymorphismOptions
+        {
+            TypeDiscriminatorPropertyName = "status",
+            IgnoreUnrecognizedTypeDiscriminators = false,
+            UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FailSerialization,
+            DerivedTypes =
+            {
+                new JsonDerivedType(typeof(RiskDecision.Approved), "APPROVED"),
+                new JsonDerivedType(typeof(RiskDecision.Rejected), "REJECTED"),
+                new JsonDerivedType(typeof(RiskDecision.ManualReviewRequired), "MANUAL_REVIEW")
+            }
+        };
+    }
+}
