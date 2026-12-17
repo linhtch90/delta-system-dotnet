@@ -15,6 +15,8 @@ public interface IDistributedKV
     Task SubscribeAsync(string channel, Func<string, Task> onMessage, CancellationToken cancellationToken = default);
 
     Task<long> EvaluateTokenBucketAsync(string key, int capacity, double refillPerSecond, long cost, TimeSpan window, CancellationToken cancellationToken = default);
+
+    Task<long> EvaluateFixedWindowAsync(string key, int capacity, TimeSpan window, CancellationToken cancellationToken = default);
 }
 
 public interface IIdempotencyService
@@ -61,4 +63,22 @@ public static class IdempotencyConstants
     public const string ReleaseLuaScript = "REDIS LUA: release idempotency lock with owner check";
 
     public const string TokenBucketLuaScript = "REDIS LUA: distributed token bucket";
+}
+
+public static class RateLimitLua
+{
+    public const string FixedWindowScript = """
+        local key = KEYS[1]
+        local capacity = tonumber(ARGV[1])
+        local windowSeconds = tonumber(ARGV[2])
+        local current = tonumber(redis.call('GET', key) or '0')
+        if current + 1 > capacity then
+            return -1
+        end
+        current = redis.call('INCR', key)
+        if current == 1 then
+            redis.call('EXPIRE', key, windowSeconds)
+        end
+        return capacity - current
+        """;
 }

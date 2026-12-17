@@ -75,6 +75,16 @@ public sealed class RedisDistributedKV : IDistributedKV
         return result.IsNull ? 0L : Convert.ToInt64(result.ToString(), System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    public async Task<long> EvaluateFixedWindowAsync(string key, int capacity, TimeSpan window, CancellationToken cancellationToken = default)
+    {
+        var database = _multiplexer.GetDatabase();
+        var result = await database.ScriptEvaluateAsync(
+            RateLimitLua.FixedWindowScript,
+            keys: new RedisKey[] { key },
+            values: new RedisValue[] { capacity, (int)Math.Max(1, window.TotalSeconds) }).ConfigureAwait(false);
+        return result.IsNull ? -1L : Convert.ToInt64(result.ToString(), System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     public async Task<string?> TryAcquireAsyncViaLuaAsync(string key, string lockToken, TimeSpan ttl, CancellationToken cancellationToken = default)
     {
         var database = _multiplexer.GetDatabase();

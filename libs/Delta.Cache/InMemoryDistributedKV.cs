@@ -120,5 +120,25 @@ public sealed class InMemoryDistributedKV : IDistributedKV
         return Task.FromResult(0L);
     }
 
+    public Task<long> EvaluateFixedWindowAsync(string key, int capacity, TimeSpan window, CancellationToken cancellationToken = default)
+    {
+        var now = _timeProvider.GetUtcNow();
+        if (_entries.TryGetValue(key, out var existing) && existing.ExpiresAtUtc is not null && existing.ExpiresAtUtc > now)
+        {
+            var current = int.Parse(existing.Value, CultureInfo.InvariantCulture);
+            if (current + 1 > capacity)
+            {
+                return Task.FromResult(-1L);
+            }
+
+            current++;
+            _entries[key] = new Entry(current.ToString(CultureInfo.InvariantCulture), existing.ExpiresAtUtc);
+            return Task.FromResult((long)(capacity - current));
+        }
+
+        _entries[key] = new Entry("1", now.Add(window));
+        return Task.FromResult((long)(capacity - 1));
+    }
+
     private sealed record Entry(string Value, DateTimeOffset? ExpiresAtUtc);
 }

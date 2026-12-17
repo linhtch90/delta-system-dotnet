@@ -37,6 +37,21 @@ public sealed class CacheTests
     }
 
     [Fact]
+    public async Task FixedWindow_ConsumesPerWindowAndResets()
+    {
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
+        var kv = new InMemoryDistributedKV(time);
+
+        Assert.Equal(2, await kv.EvaluateFixedWindowAsync("window", capacity: 3, window: TimeSpan.FromSeconds(1)));
+        Assert.Equal(1, await kv.EvaluateFixedWindowAsync("window", capacity: 3, window: TimeSpan.FromSeconds(1)));
+        Assert.Equal(0, await kv.EvaluateFixedWindowAsync("window", capacity: 3, window: TimeSpan.FromSeconds(1)));
+        Assert.Equal(-1, await kv.EvaluateFixedWindowAsync("window", capacity: 3, window: TimeSpan.FromSeconds(1)));
+
+        time.Advance(TimeSpan.FromSeconds(2));
+        Assert.Equal(2, await kv.EvaluateFixedWindowAsync("window", capacity: 3, window: TimeSpan.FromSeconds(1)));
+    }
+
+    [Fact]
     public async Task DistributedIdempotency_AcquireCompleteAndReplay()
     {
         var kv = new InMemoryDistributedKV();
