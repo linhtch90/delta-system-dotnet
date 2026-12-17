@@ -1,0 +1,32 @@
+# .NET build outputs
+**/[Bb]in/
+**/[Oo]bj/
+**/TestResults/
+**/coverage/
+**/*.coverage
+**/*.coveragexml
+**/coverage.cobertura.xml
+artifacts/
+publish/
+
+# IDE and user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+
+# Local runtime data
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.trx
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
