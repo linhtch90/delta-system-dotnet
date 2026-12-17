@@ -346,6 +346,8 @@
       "delta.cache": {
         "type": "Project",
         "dependencies": {
+          "Delta.Common.Domain": "[1.0.0, )",
+          "Delta.Observability": "[1.0.0, )",
           "StackExchange.Redis": "[3.5.15, )"
         }
       },
@@ -369,7 +371,9 @@
         "dependencies": {
           "Confluent.Kafka": "[2.16.0, )",
           "Delta.Common.Domain": "[1.0.0, )",
-          "Microsoft.EntityFrameworkCore": "[10.0.16, )"
+          "Delta.Observability": "[1.0.0, )",
+          "Microsoft.EntityFrameworkCore": "[10.0.16, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )"
         }
       },
       "Confluent.Kafka": {
