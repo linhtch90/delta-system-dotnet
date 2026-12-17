@@ -1,0 +1,65 @@
+name: Delta Cloud-Native CI (.NET 10)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  CI: "true"
+
+jobs:
+  build-and-verify:
+    name: Build, Unit/Integration Tests, Architecture & Chaos Benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore (locked, audited)
+        run: dotnet restore Delta.slnx --locked-mode
+
+      - name: Verify formatting
+        run: dotnet format Delta.slnx --verify-no-changes --no-restore
+
+      - name: Build (Release, warnings as errors)
+        run: dotnet build Delta.slnx -c Release --no-restore
+
+      - name: Audit dependencies for known vulnerabilities
+        run: dotnet list Delta.slnx package --vulnerable --include-transitive --no-restore
+
+      - name: Execute full 12-project test, architecture, and chaos suites
+        run: dotnet test Delta.slnx -c Release --no-build --collect:"XPlat Code Coverage" --results-directory ./artifacts/test-results
+
+      - name: Publish test results and coverage artifacts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: delta-test-and-coverage-reports
+          path: |
+            artifacts/test-results/**
+          retention-days: 14
+
+      - name: Build container images (no push)
+        run: |
+          for project in services/*/*.csproj; do
+            service="$(basename "${project}" .csproj)"
+            image="ghcr.io/linhtch90/$(echo "${service}" | sed -E 's/([a-z0-9])([A-Z])/\1-\2/g' | tr '[:upper:]' '[:lower:]'):ci"
+            docker build -f deploy/docker/Dockerfile.dotnet10 \
+              --build-arg SERVICE_PROJECT="${project}" \
+              -t "${image}" .
+          done
