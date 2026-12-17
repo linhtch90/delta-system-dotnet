@@ -44,39 +44,9 @@ Delta System preserves those invariants in a clean, extensible, open-source .NET
 
 ## 2. Architecture at a Glance
 
-```text
-                        ┌─────────────────────────────────────────────┐
- Clients ──────────────►│ Delta.EdgeGateway :8080                     │
-                        │ rate limit → route → propagate context      │
-                        └───────┬─────────────────┬───────────────────┘
-                                │                 │
-                    ┌───────────▼──────┐  ┌───────▼──────────────┐
-                    │ Ingestion :8081  │  │ Query :8085          │
-                    │ idempotency +    │  │ CQRS read model +    │
-                    │ fast-path router │  │ two-tier near cache  │
-                    └───┬──────────┬───┘  └───────▲──────────────┘
-                        │          │              │
-             ┌──────────▼───┐ ┌────▼─────────┐    │
-             │ Risk :8082   │ │ Ledger :8083 │    │
-             │ 3-factor     │ │ ACID + outbox│    │
-             │ evaluation   │ └──────┬───────┘    │
-             └──────────────┘        │            │
-                                     ▼            │
-                       outbox_events → Kafka      │
-                       delta.transactions.validated│
-                                     │            │
-                         ┌───────────▼──────────┐ │
-                         │ StreamProcessor :8084│──┘
-                         │ micro-batch fan-out  │
-                         │ ClickHouse / Scylla /│
-                         │ Redis invalidation   │
-                         └──────────────────────┘
+![Delta System architecture](docs/architecture/system-architecture.svg)
 
-   Delta.BatchProcessor :8086 (Quartz.NET 4)
-   ├─ bulkTransactionIngestionJob      (partitioned keyset ingestion)
-   ├─ dailySettlementReconciliationJob (UTC 00:15 cron trigger)
-   └─ outboxHousekeepingJob            (UTC 02:00 cron trigger)
-```
+*Rendered from [`system-architecture.puml`](docs/architecture/system-architecture.puml). The batch processor runs Quartz.NET 4 jobs for bulk ingestion, UTC 00:15 settlement reconciliation, and UTC 02:00 outbox housekeeping.*
 
 Detailed diagrams and rationale live in
 [`docs/architecture/architecture-deep-dive.md`](docs/architecture/architecture-deep-dive.md)

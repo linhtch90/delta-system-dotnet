@@ -2,6 +2,20 @@
 
 This document is the narrative companion to the diagrams in this folder and the ADRs.
 
+## Visual Diagrams
+
+### System architecture
+
+![Delta System system architecture](system-architecture.svg)
+
+### Fast-path transaction and streaming sequence
+
+![Delta System fast path and streaming data flow](data-flow-sequence.svg)
+
+### Scaling and resilience topology
+
+![Delta System scaling and resilience topology](scaling-resilience-topology.svg)
+
 ## 1. Problem Statement
 
 Delta processes high-volume, multi-tenant financial transactions with strict correctness

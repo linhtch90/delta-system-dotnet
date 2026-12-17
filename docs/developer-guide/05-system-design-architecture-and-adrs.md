@@ -21,49 +21,20 @@ architecture documents and ADRs.
 
 ## 2. Runtime Topology
 
-```plantuml
-@startuml
-skinparam componentStyle rectangle
+![Delta System runtime topology](../architecture/system-architecture.svg)
 
-actor Client
-component "Delta.EdgeGateway :8080" as GW
-component "Delta.IngestionService :8081" as ING
-component "Delta.RiskEngine :8082" as RISK
-component "Delta.LedgerService :8083" as LEDGER
-component "Delta.StreamProcessor :8084" as STREAM
-component "Delta.QueryService :8085" as QUERY
-component "Delta.BatchProcessor :8086" as BATCH
-
-database "PostgreSQL" as PG
-database "Valkey / Redis" as REDIS
-queue "Kafka" as KAFKA
-database "ScyllaDB" as SCYLLA
-database "ClickHouse" as CH
-
-Client --> GW : HTTP
-GW --> ING : transactions
-GW --> QUERY : analytics
-GW --> BATCH : batch API
-ING --> RISK : risk decision
-ING --> LEDGER : approved commit
-ING --> REDIS : idempotency keys
-GW --> REDIS : rate limit
-LEDGER --> PG : ledger + outbox (1 TX)
-LEDGER --> KAFKA : outbox relay
-KAFKA --> STREAM : validated events
-STREAM --> SCYLLA : time-series batches
-STREAM --> CH : OLAP micro-batches
-STREAM --> REDIS : cache invalidation
-QUERY --> CH : summaries
-QUERY --> SCYLLA : telemetry
-QUERY --> REDIS : near cache L2
-BATCH --> PG : staged rows / executions
-BATCH --> KAFKA : batch DLQ
-@enduml
-```
+*Source: [`system-architecture.puml`](../architecture/system-architecture.puml).*
 
 Full diagrams are in `docs/architecture/` (`.puml` sources). The narrative version is in
 [`architecture-deep-dive.md`](../architecture/architecture-deep-dive.md).
+
+### Fast-path sequence
+
+![Delta System fast path and streaming data flow](../architecture/data-flow-sequence.svg)
+
+### Scaling and resilience topology
+
+![Delta System scaling and resilience topology](../architecture/scaling-resilience-topology.svg)
 
 ---
 
