@@ -1,7 +1,7 @@
 using System.Reflection;
 using Delta.BatchProcessor.Controllers;
-using Delta.BatchProcessor.Services;
 using Delta.BatchProcessor.Domain;
+using Delta.BatchProcessor.Services;
 using Delta.Cache;
 using Delta.Common.Domain;
 using Delta.EdgeGateway.Clients;

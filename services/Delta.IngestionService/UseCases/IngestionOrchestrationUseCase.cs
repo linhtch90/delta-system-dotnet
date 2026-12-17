@@ -116,35 +116,35 @@ public sealed class IngestionOrchestrationUseCase
         switch (decision)
         {
             case RiskDecision.Approved approved:
-            {
-                var committed = await _ledgerServiceClient.RecordTransactionAsync(
-                    new LedgerEntryDto(
-                        Guid.NewGuid().ToString("D"),
+                {
+                    var committed = await _ledgerServiceClient.RecordTransactionAsync(
+                        new LedgerEntryDto(
+                            Guid.NewGuid().ToString("D"),
+                            context.CorrelationId,
+                            context.TenantId,
+                            command.AccountId!,
+                            command.CounterpartyId!,
+                            command.Amount,
+                            command.Currency!,
+                            command.Region!,
+                            approved.RiskScore,
+                            0m,
+                            _timeProvider.GetUtcNow()),
+                        cancellationToken).ConfigureAwait(false);
+
+                    return new TransactionReceipt(
+                        committed.TransactionId,
                         context.CorrelationId,
                         context.TenantId,
                         command.AccountId!,
-                        command.CounterpartyId!,
                         command.Amount,
                         command.Currency!,
-                        command.Region!,
+                        "APPROVED_AND_COMMITTED",
                         approved.RiskScore,
-                        0m,
-                        _timeProvider.GetUtcNow()),
-                    cancellationToken).ConfigureAwait(false);
-
-                return new TransactionReceipt(
-                    committed.TransactionId,
-                    context.CorrelationId,
-                    context.TenantId,
-                    command.AccountId!,
-                    command.Amount,
-                    command.Currency!,
-                    "APPROVED_AND_COMMITTED",
-                    approved.RiskScore,
-                    false,
-                    stopwatch.ElapsedMilliseconds,
-                    committed.CommittedAt);
-            }
+                        false,
+                        stopwatch.ElapsedMilliseconds,
+                        committed.CommittedAt);
+                }
             case RiskDecision.ManualReviewRequired manual:
                 return new TransactionReceipt(
                     Guid.NewGuid().ToString("D"),

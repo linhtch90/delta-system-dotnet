@@ -1,7 +1,7 @@
 using System.Globalization;
 using Cassandra;
-using CassandraSession = Cassandra.ISession;
 using Delta.Common.Domain;
+using CassandraSession = Cassandra.ISession;
 
 namespace Delta.StreamProcessor.Sinks;
 

@@ -178,8 +178,17 @@ public sealed class BatchProcessorTests
     {
         var valid = new BatchStagingItemEntity
         {
-            ItemSeq = 1, BatchId = "b1", PartitionBucket = 0, ItemId = "i1", TenantId = "t", AccountId = "a",
-            CounterpartyId = "c", Amount = 10m, Currency = "USD", Region = "US-EAST", RiskScore = 0.1,
+            ItemSeq = 1,
+            BatchId = "b1",
+            PartitionBucket = 0,
+            ItemId = "i1",
+            TenantId = "t",
+            AccountId = "a",
+            CounterpartyId = "c",
+            Amount = 10m,
+            Currency = "USD",
+            Region = "US-EAST",
+            RiskScore = 0.1,
             OccurredAt = DateTimeOffset.UtcNow
         };
 
