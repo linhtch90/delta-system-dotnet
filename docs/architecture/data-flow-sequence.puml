@@ -1,0 +1,53 @@
+@startuml
+title Delta System — Fast Path and Stream Flow
+
+actor Client
+participant "EdgeGateway" as GW
+participant "Ingestion" as ING
+participant "RiskEngine" as RISK
+participant "Redis" as REDIS
+participant "LedgerService" as LEDGER
+database "PostgreSQL" as PG
+queue "Kafka" as KAFKA
+participant "StreamProcessor" as STREAM
+database "ClickHouse" as CH
+database "ScyllaDB" as SCYLLA
+participant "QueryService" as QUERY
+
+Client -> GW : POST /api/v1/transactions\n(Idempotency-Key, X-Tenant-Id)
+GW -> REDIS : rate limit token (tenant)
+GW -> ING : forward command + headers
+ING -> REDIS : idempotency lookup
+alt Completed
+  ING --> GW : 200 OK receipt (idempotentReplay=true)
+  GW --> Client : 200 OK
+else Missing
+  ING -> REDIS : acquire lock
+  ING -> RISK : evaluate risk (deadline)
+  RISK --> ING : Approved | ManualReview | Rejected
+  alt Approved
+    ING -> LEDGER : POST /api/v1/ledger/entries
+    LEDGER -> PG : TX: update balance, insert entry, stage outbox
+    PG --> LEDGER : commit
+    LEDGER --> ING : committed entry
+    ING -> REDIS : complete with cached receipt
+    ING --> GW : 202 Accepted
+    GW --> Client : 202 Accepted
+  else ManualReviewRequired
+    ING -> REDIS : complete with queued receipt
+    ING --> GW : 202 Accepted (queued)
+  else Rejected
+    ING -> REDIS : release lock
+    ING --> GW : 422 ProblemDetails
+  end
+end
+
+LEDGER -> KAFKA : outbox relay (SKIP LOCKED, acks=all)
+KAFKA -> STREAM : micro-batch (100)
+par parallel sink fan-out (5s deadline)
+  STREAM -> SCYLLA : unlogged batch (tenant, day)
+  STREAM -> CH : JSONEachRow
+  STREAM -> REDIS : invalidate analytics cache
+end
+QUERY -> CH : tenant summary (cached)
+@enduml

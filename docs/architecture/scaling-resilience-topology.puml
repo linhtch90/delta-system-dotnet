@@ -1,0 +1,38 @@
+@startuml
+title Delta System — Scaling & Resilience Topology
+
+skinparam deploymentDiagram {
+  node {
+    BackgroundColor #F8F9FA
+  }
+}
+
+node "Ingress" {
+  [EdgeGateway xN\nRate limit per tenant] as GW
+}
+
+node "Stateless Fast Path" {
+  [Ingestion xN\nHPA CPU 70%] as ING
+  [RiskEngine xN] as RISK
+  [LedgerService xN] as LEDGER
+}
+
+node "Event-Driven" {
+  [StreamProcessor x3-64\nKEDA Kafka lag] as STREAM
+  [QueryService xN] as QUERY
+  [BatchProcessor x2-32\nQuartz cluster nodes\nKEDA pending partitions] as BATCH
+}
+
+node "Resilience Patterns" {
+  [Timeout + circuit breaker\n+ concurrency limiter] as RES
+  [Two-tier near cache\nsingle-flight + invalidation] as CACHE
+  [Transactional outbox\n+ idempotency] as OUTBOX
+}
+
+GW --> ING
+ING --> RISK
+ING --> LEDGER
+OUTBOX ..> LEDGER
+CACHE ..> QUERY
+RES ..> GW
+@enduml

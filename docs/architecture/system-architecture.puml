@@ -1,0 +1,78 @@
+@startuml
+title Delta System — System Architecture
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+actor "Merchant / Partner" as Client
+
+package "Edge" {
+  [Delta.EdgeGateway :8080] as GW
+  [Tenant Rate Limiter] as RL
+}
+
+package "Fast Path" {
+  [Delta.IngestionService :8081] as ING
+  [Delta.RiskEngine :8082] as RISK
+  [Delta.LedgerService :8083] as LEDGER
+}
+
+package "Data & Messaging" {
+  database "PostgreSQL 17" as PG
+  database "Valkey / Redis 8" as REDIS
+  queue "Apache Kafka" as KAFKA
+}
+
+package "Stream & Query" {
+  [Delta.StreamProcessor :8084] as STREAM
+  [Delta.QueryService :8085] as QUERY
+  database "ScyllaDB" as SCYLLA
+  database "ClickHouse" as CH
+}
+
+package "Batch" {
+  [Delta.BatchProcessor :8086\nQuartz.NET 4] as BATCH
+}
+
+package "Observability" {
+  [OTel Collector] as OTEL
+  [Prometheus] as PROM
+  [Loki] as LOKI
+  [Grafana] as GRAF
+}
+
+Client --> GW : HTTP + Idempotency-Key
+GW --> RL
+RL --> REDIS
+GW --> ING
+GW --> QUERY
+GW --> BATCH
+
+ING --> RISK
+ING --> LEDGER
+ING --> REDIS
+
+LEDGER --> PG : ACID TX\nledger + outbox
+LEDGER --> KAFKA : outbox relay
+KAFKA --> STREAM
+STREAM --> SCYLLA
+STREAM --> CH
+STREAM --> REDIS : invalidation
+QUERY --> CH
+QUERY --> SCYLLA
+QUERY --> REDIS : near cache
+BATCH --> PG : staging, executions
+BATCH --> KAFKA : batch DLQ
+
+GW ..> OTEL
+ING ..> OTEL
+RISK ..> OTEL
+LEDGER ..> OTEL
+STREAM ..> OTEL
+QUERY ..> OTEL
+BATCH ..> OTEL
+OTEL --> PROM
+OTEL --> LOKI
+PROM --> GRAF
+LOKI --> GRAF
+@enduml
