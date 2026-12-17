@@ -10,10 +10,9 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS build
 WORKDIR /src
 ARG SERVICE_PROJECT
 
-COPY global.json NuGet.config Directory.Build.props Directory.Packages.props Delta.slnx ./
+COPY .editorconfig global.json NuGet.config Directory.Build.props Directory.Packages.props Delta.slnx ./
 COPY libs ./libs
 COPY services ./services
-COPY tests ./tests
 
 RUN dotnet restore "${SERVICE_PROJECT}" --locked-mode
 RUN dotnet restore "${SERVICE_PROJECT}" -r linux-x64 --force-evaluate --no-cache
