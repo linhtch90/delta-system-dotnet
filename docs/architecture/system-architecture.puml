@@ -1,78 +1,71 @@
 @startuml
 title Delta System — System Architecture
 
-skinparam componentStyle rectangle
+left to right direction
 skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam ArrowColor #5A6B7B
+skinparam ArrowFontSize 11
+skinparam nodesep 28
+skinparam ranksep 45
+skinparam defaultTextAlignment center
 
-actor "Merchant / Partner" as Client
+actor "Merchant /\nPartner" as Client
 
-package "Edge" {
-  [Delta.EdgeGateway :8080] as GW
-  [Tenant Rate Limiter] as RL
+package "Edge" #FDF3E7 {
+  component "Edge Gateway\n:8080\nrate limiting + routing" as GW #FFD9A8
 }
 
-package "Fast Path" {
-  [Delta.IngestionService :8081] as ING
-  [Delta.RiskEngine :8082] as RISK
-  [Delta.LedgerService :8083] as LEDGER
+package "Transaction path" #ECF3FB {
+  component "Ingestion\n:8081" as ING #D6E8F8
+  component "Risk Engine\n:8082" as RISK #D6E8F8
+  component "Ledger\n:8083" as LEDGER #D6E8F8
 }
 
-package "Data & Messaging" {
+package "Read & batch" #ECF3FB {
+  component "Query\n:8085" as QUERY #D6E8F8
+  component "Batch\n:8086\nQuartz.NET 4" as BATCH #D6E8F8
+}
+
+package "State & messaging" #EAF6EF {
   database "PostgreSQL 17" as PG
-  database "Valkey / Redis 8" as REDIS
   queue "Apache Kafka" as KAFKA
+  database "Valkey /\nRedis 8" as REDIS
 }
 
-package "Stream & Query" {
-  [Delta.StreamProcessor :8084] as STREAM
-  [Delta.QueryService :8085] as QUERY
-  database "ScyllaDB" as SCYLLA
+package "Streaming" #F1ECFA {
+  component "Stream Processor\n:8084" as STREAM #DFD2F5
+}
+
+package "Analytics stores" #EAF6EF {
   database "ClickHouse" as CH
+  database "ScyllaDB" as SCYLLA
 }
 
-package "Batch" {
-  [Delta.BatchProcessor :8086\nQuartz.NET 4] as BATCH
-}
+Client --> GW : HTTP
+GW --> ING : transactions
+GW --> QUERY : analytics
+GW --> BATCH : job API
 
-package "Observability" {
-  [OTel Collector] as OTEL
-  [Prometheus] as PROM
-  [Loki] as LOKI
-  [Grafana] as GRAF
-}
-
-Client --> GW : HTTP + Idempotency-Key
-GW --> RL
-RL --> REDIS
-GW --> ING
-GW --> QUERY
-GW --> BATCH
-
-ING --> RISK
-ING --> LEDGER
-ING --> REDIS
-
-LEDGER --> PG : ACID TX\nledger + outbox
+ING --> RISK : evaluate
+ING --> LEDGER : approved
+LEDGER --> PG : ledger + outbox\n(one ACID TX)
 LEDGER --> KAFKA : outbox relay
-KAFKA --> STREAM
-STREAM --> SCYLLA
-STREAM --> CH
-STREAM --> REDIS : invalidation
-QUERY --> CH
-QUERY --> SCYLLA
-QUERY --> REDIS : near cache
-BATCH --> PG : staging, executions
+
+BATCH --> PG : staging + executions
 BATCH --> KAFKA : batch DLQ
 
-GW ..> OTEL
-ING ..> OTEL
-RISK ..> OTEL
-LEDGER ..> OTEL
-STREAM ..> OTEL
-QUERY ..> OTEL
-BATCH ..> OTEL
-OTEL --> PROM
-OTEL --> LOKI
-PROM --> GRAF
-LOKI --> GRAF
+KAFKA --> STREAM : validated events
+STREAM --> CH : JSONEachRow
+STREAM --> SCYLLA : CQL batches
+
+QUERY --> CH : summaries
+QUERY --> SCYLLA : telemetry
+
+
+legend bottom
+  |= Component |= Responsibility |
+  | Valkey / Redis 8 | Gateway rate-limit windows · Ingestion idempotency locks · Query near-cache L2 · Stream cache invalidation |
+  | Observability | All services emit OTLP traces, metrics and logs to the OTel Collector → Prometheus/Loki → Grafana when enabled |
+endlegend
 @enduml
