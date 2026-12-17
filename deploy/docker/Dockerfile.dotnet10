@@ -15,7 +15,11 @@ COPY libs ./libs
 COPY services ./services
 
 RUN dotnet restore "${SERVICE_PROJECT}" --locked-mode
-RUN dotnet restore "${SERVICE_PROJECT}" -r linux-x64 --force-evaluate --no-cache
+RUN dotnet restore "${SERVICE_PROJECT}" \
+    -r linux-x64 \
+    --force-evaluate \
+    --no-cache \
+    -p:PublishReadyToRun=true
 RUN dotnet publish "${SERVICE_PROJECT}" \
     -c Release \
     -r linux-x64 \
