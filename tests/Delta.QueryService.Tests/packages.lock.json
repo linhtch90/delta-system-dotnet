@@ -277,6 +277,8 @@
       "delta.cache": {
         "type": "Project",
         "dependencies": {
+          "Delta.Common.Domain": "[1.0.0, )",
+          "Delta.Observability": "[1.0.0, )",
           "StackExchange.Redis": "[3.5.15, )"
         }
       },
