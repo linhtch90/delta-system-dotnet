@@ -1,16 +1,12 @@
 # Delta System — .NET 10 Cloud-Native Transaction, Risk & Telemetry Platform
 
-**Delta System** is a production-grade, idiomatic **C# 14 / .NET 10** implementation of a
-multi-tenant real-time financial transaction platform, architecturally and behaviorally
-cloned from [Project Ariel](https://github.com/linhtch90/ariel-system) (Java 25 / Spring
-Boot 4.1.2) and rebuilt on the .NET ecosystem.
+**Delta System** is a production-grade, idiomatic **C# 14 / .NET 10** platform for
+multi-tenant real-time financial transactions, fraud prevention, and financial telemetry.
 
-The design stays faithful to the original service boundaries, HTTP contracts, consistency
-invariants, and operational topology, while every implementation choice follows modern
-.NET 10 practice: classic ASP.NET Core **controller classes** (no minimal APIs for
-business endpoints), explicit composition, `AsyncLocal` context propagation, EF Core 10,
-typed `HttpClient` resilience, OpenTelemetry .NET, and **Quartz.NET 4** for clustered batch
-orchestration.
+The codebase follows modern .NET 10 practice: classic ASP.NET Core **controller classes**
+(no minimal APIs for business endpoints), explicit composition, `AsyncLocal` request context
+propagation, EF Core 10 persistence, typed `HttpClient` resilience, OpenTelemetry .NET, and
+**Quartz.NET 4** for clustered batch orchestration.
 
 ---
 
@@ -32,7 +28,7 @@ Delta System preserves those invariants in a clean, extensible, open-source .NET
 | Web | ASP.NET Core controllers, RFC 9457 problem details |
 | Context | `AsyncLocal<T>` request context + correlation middleware |
 | HTTP clients | `IHttpClientFactory`, `Microsoft.Extensions.Http.Resilience` (Polly v8) |
-| Persistence | EF Core 10, Npgsql 10, SQLite for offline/test parity |
+| Persistence | EF Core 10, Npgsql 10, SQLite for offline/test runs |
 | Caching | Two-tier near cache (`IMemoryCache` L1 + StackExchange.Redis L2) |
 | Idempotency / rate limiting | Atomic Redis primitives with in-memory fallbacks |
 | Messaging | Confluent.Kafka producer/consumer, transactional outbox relay |
@@ -131,7 +127,7 @@ OpenTelemetry Collector, Prometheus, and Grafana.
 
 ### Run the Services
 
-Each service inherits default ports from the original design when launched directly:
+Each service uses the following default ports when launched directly:
 
 ```bash
 ASPNETCORE_URLS=http://localhost:8080 dotnet run --project services/Delta.EdgeGateway
@@ -143,7 +139,7 @@ ASPNETCORE_URLS=http://localhost:8085 dotnet run --project services/Delta.QueryS
 ASPNETCORE_URLS=http://localhost:8086 dotnet run --project services/Delta.BatchProcessor
 ```
 
-In containers, services listen on `8080` internally and are mapped to the original host
+In containers, services listen on `8080` internally and are mapped to the documented host
 ports by `docker-compose.yml`/Kubernetes.
 
 ### Smoke and Load Tests
@@ -167,9 +163,9 @@ Images are multi-stage, non-root (chiseled), and publish with ReadyToRun.
 
 ## 5. API Contract
 
-HTTP paths, JSON field names, status codes, and problem semantics match Project Ariel.
-Internal identifiers are rebranded (`delta.*` topics, `delta:*` Redis keys, `delta_*`
-databases).
+HTTP paths, JSON field names, status codes, and problem semantics are stable contracts.
+Infrastructure identifiers use the `delta` namespace (`delta.*` topics, `delta:*` Redis
+keys, `delta_*` databases).
 
 ### Edge Gateway (`:8080`)
 
@@ -255,7 +251,7 @@ deployment → CI → documentation.
 | [05 — System Design & ADRs](docs/developer-guide/05-system-design-architecture-and-adrs.md) | Architecture decisions in context |
 | [06 — Performance, Load & Chaos](docs/developer-guide/06-performance-load-and-chaos-testing.md) | Benchmarks, chaos scenarios, latency targets |
 | [07 — Batch Processing with Quartz.NET](docs/developer-guide/07-high-performance-batch-processing.md) | Scheduling, partitioning, checkpoints, DLQ |
-| [Implementation Plan](docs/implementation_plan.md) | Phased delivery plan and parity checklist |
+| [Implementation Plan](docs/implementation_plan.md) | Phased delivery plan and verification checklist |
 | [ADR-0001](docs/adr/0001-dotnet10-architecture-and-platform-mapping.md) | .NET 10 platform mapping |
 | [ADR-0002](docs/adr/0002-quartz-net-batch-orchestration.md) | Quartz.NET 4 batch orchestration |
 | [Architecture Deep Dive](docs/architecture/architecture-deep-dive.md) | End-to-end design narrative |
@@ -273,27 +269,25 @@ deployment → CI → documentation.
 
 ---
 
-## 9. Differences from Project Ariel
+## 9. Technology Choices
 
-| Aspect | Project Ariel | Delta System |
-| :--- | :--- | :--- |
-| Language / runtime | Java 25 / Spring Boot 4.1.2 | C# 14 / .NET 10 |
-| HTTP API style | `@RestController` | `[ApiController]` controller classes |
-| Request context | `ScopedValue` | `AsyncLocal<RequestContext>` scope |
-| Structured concurrency | `StructuredTaskScope` | `Task.WhenAll` + linked deadline token |
-| Batch scheduling | Spring Batch 6 + K8s CronJob | Quartz.NET 4 (clustered store, UTC cron triggers) |
-| Database migrations | Flyway | EF Core model + EnsureCreated for local/test; schema per service |
-| Build & package | Gradle JARs | MSBuild solution + NuGet lock files + container images |
-| Profiling | JFR / ZGC labs | `dotnet-trace` / `dotnet-counters` |
-| Internal identifiers | `ariel.*` | `delta.*` (HTTP contracts unchanged) |
+| Concern | Delta System |
+| :--- | :--- |
+| Language / runtime | C# 14 / .NET 10 |
+| HTTP API style | `[ApiController]` controller classes |
+| Request context | `AsyncLocal<RequestContext>` scope |
+| Structured concurrency | `Task.WhenAll` + linked deadline tokens |
+| Batch scheduling | Quartz.NET 4 (cluster-capable store, UTC cron triggers) |
+| Persistence | EF Core 10 + Npgsql; SQLite for local/test runs |
+| Build & package | MSBuild solution + NuGet lock files + container images |
+| Diagnostics | `dotnet-trace` / `dotnet-counters` and OpenTelemetry |
+| Observability | OTLP traces, metrics, logs; Prometheus and Grafana |
 
-Full rationale: [ADR-0001](docs/adr/0001-dotnet10-architecture-and-platform-mapping.md) and
-[ADR-0002](docs/adr/0002-quartz-net-batch-orchestration.md).
+Rationale is recorded in [ADR-0001](docs/adr/0001-dotnet10-architecture-and-platform-mapping.md)
+and [ADR-0002](docs/adr/0002-quartz-net-batch-orchestration.md).
 
 ---
 
 ## 10. License
 
-MIT. Original architectural and behavioral design credit belongs to
-[Project Ariel](https://github.com/linhtch90/ariel-system). See [LICENSE](LICENSE) and
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+MIT. See [LICENSE](LICENSE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

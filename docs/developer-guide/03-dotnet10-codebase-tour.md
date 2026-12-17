@@ -1,7 +1,6 @@
 # 03 — .NET 10 Codebase Tour
 
-This guide maps Project Ariel's Java 25 / Spring Boot concepts onto the Delta System .NET 10
-implementation and walks the important files.
+This guide walks the Delta System .NET 10 implementation and the important files in each module.
 
 ---
 
@@ -107,8 +106,8 @@ appsettings.json
   windows and falls back to an in-process bucket when Redis fails.
 - `EdgeGatewayController` sets `X-RateLimit-Remaining`, routes to ingestion/query/batch
   clients, and propagates downstream problem statuses.
-- Contrasts with Java with a **true token-bucket abstraction in the cache library**; wire
-  behavior preserves capacity, window, key prefix, and 429 error code.
+- Uses the fixed-window rate-limit abstraction in the cache library, preserving capacity,
+  window, key prefix, and the 429 error code.
 
 ### `Delta.StreamProcessor`
 
@@ -142,23 +141,23 @@ appsettings.json
 
 ---
 
-## 4. Java → .NET Mapping Highlights
+## 4. .NET 10 Construction Highlights
 
-| Java construct | .NET equivalent |
+| Concern | Implementation |
 | :--- | :--- |
-| `@RestController` | `[ApiController]` + `ControllerBase` |
-| `ScopedValue` | `AsyncLocal<RequestContext>` scope |
-| `StructuredTaskScope` with timeout | `Task.WhenAll` + linked `CancellationTokenSource` |
-| `Gatherers.windowFixed` | `Chunk(size)` / explicit windows |
-| `record` / sealed interface | `record` and sealed record hierarchies |
-| `BigDecimal` | `decimal` (precision 19,4 in EF) |
-| `Instant` | `DateTimeOffset` + `TimeProvider` |
-| `RestClient` + Resilience4j | typed `HttpClient` + `Microsoft.Extensions.Http.Resilience` |
-| JPA / JDBC / Flyway | EF Core 10 + Npgsql / raw SQL / model schema |
-| `@Transactional` | `BeginTransactionAsync` and `SaveChangesAsync` with explicit commit |
-| `@KafkaListener` | `BackgroundService` + `IConsumer` |
-| Spring Batch | Quartz.NET 4 + thin batch execution layer (ADR-0002) |
-| JFR / ZGC | `dotnet-trace`, `dotnet-counters`, Server GC / ReadyToRun |
+| HTTP endpoints | `[ApiController]` + `ControllerBase` |
+| Request context | `AsyncLocal<RequestContext>` scope |
+| Concurrent fan-out with deadline | `Task.WhenAll` + linked `CancellationTokenSource` |
+| Micro-batching | `Chunk(size)` / explicit windows |
+| Domain contracts | `record` and sealed record hierarchies |
+| Money | `decimal` (precision 19,4 in EF) |
+| Time | `DateTimeOffset` + `TimeProvider` |
+| Downstream calls | typed `HttpClient` + `Microsoft.Extensions.Http.Resilience` |
+| Persistence | EF Core 10 + Npgsql / raw SQL / model schema |
+| Transactions | `BeginTransactionAsync` and `SaveChangesAsync` with explicit commit |
+| Kafka consumption | `BackgroundService` + `IConsumer` |
+| Batch orchestration | Quartz.NET 4 + thin batch execution layer (ADR-0002) |
+| Diagnostics | `dotnet-trace`, `dotnet-counters`, Server GC / ReadyToRun |
 
 ---
 

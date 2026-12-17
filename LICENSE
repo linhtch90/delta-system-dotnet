@@ -22,7 +22,4 @@ SOFTWARE.
 
 ---
 
-Delta System is a .NET 10 architectural and behavioral clone inspired by
-Project Ariel (https://github.com/linhtch90/ariel-system), which is also
-distributed under the MIT License. Original design credit belongs to Project
-Ariel. Third-party package licenses are listed in THIRD-PARTY-NOTICES.md.
+Third-party package licenses are listed in THIRD-PARTY-NOTICES.md.

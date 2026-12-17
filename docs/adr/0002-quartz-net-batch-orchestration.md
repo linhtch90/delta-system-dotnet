@@ -7,12 +7,12 @@
 
 ## Context
 
-The original `ariel-batch-processor` uses Spring Batch for partitioned
-transaction ingestion, fault-tolerant skipping to dead letters, checkpointed
-key-set reads, daily settlement reconciliation, and outbox housekeeping. It
-also uses Kubernetes CronJob/KEDA and a REST launch/status API.
+`Delta.BatchProcessor` must support partitioned transaction ingestion,
+fault-tolerant skipping to dead letters, checkpointed key-set reads, daily
+settlement reconciliation, and outbox housekeeping, with a REST launch/status
+API and horizontal scaling under Kubernetes.
 
-The clone should use a proven .NET scheduling framework rather than a
+The service should use a proven .NET scheduling framework rather than a
 home-grown scheduler, queue, and retry engine. The main candidates were:
 
 - **Quartz.NET 4.x** — Apache-2.0, targets `net10.0`, provides a persistent
@@ -28,7 +28,7 @@ home-grown scheduler, queue, and retry engine. The main candidates were:
 
 Use **Quartz.NET 4.10.x** as the scheduler and orchestration infrastructure for
 `Delta.BatchProcessor`, with a thin, explicit batch execution layer inside the
-service for Spring Batch-like data semantics.
+service for chunked, checkpointed data semantics.
 
 ### Responsibilities
 
@@ -86,8 +86,8 @@ returns `200` with a completed execution or `202` while running.
 
 ### Deployment
 
-- EOD scheduling moves into Quartz cron triggers; the original Kubernetes
-  CronJob is removed from Delta manifests.
+- EOD scheduling runs from Quartz cron triggers; no separate Kubernetes
+  CronJob is needed.
 - Batch pods are Quartz cluster nodes. KEDA scales on pending partitions /
   execution backlog via a PostgreSQL query or CPU pressure.
 - Production relies on a pre-provisioned Quartz PostgreSQL schema; development
@@ -96,8 +96,8 @@ returns `200` with a completed execution or `202` while running.
 ## Consequences
 
 - Batch pods can scale horizontally while sharing trigger ownership safely.
-- Spring Batch's chunk/step abstractions do not exist verbatim; equivalent
-  invariants are implemented and tested directly.
+- Chunk/step orchestration is implemented explicitly in the batch runner and
+  covered by integration tests.
 - Quartz schema upgrades must be managed with the application schema
   lifecycle and verified in integration tests.
 - A future switch to Hangfire would replace Quartz scheduling and triggers

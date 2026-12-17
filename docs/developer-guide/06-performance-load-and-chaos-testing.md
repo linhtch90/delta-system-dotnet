@@ -89,7 +89,7 @@ Custom metrics: `delta_request_duration` and `delta_rejected_requests`.
 
 ## 4. Profiling and Diagnostics (.NET Tooling)
 
-Where the Java project used JFR/GC labs, Delta uses .NET diagnostics:
+Delta uses .NET diagnostics for profiling and runtime inspection:
 
 ```bash
 dotnet-counters monitor -p <pid> --counters System.Runtime,Microsoft.AspNetCore.Hosting,Delta

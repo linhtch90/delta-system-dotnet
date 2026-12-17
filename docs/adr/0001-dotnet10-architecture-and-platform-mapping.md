@@ -1,4 +1,4 @@
-# ADR-0001: .NET 10 architecture and framework mapping for Delta System
+# ADR-0001: .NET 10 architecture and platform choices for Delta System
 
 - **Status:** Accepted
 - **Date:** 2026-12-18
@@ -7,21 +7,20 @@
 
 ## Context
 
-Delta System is a behavioral and architectural clone of Project Ariel, an
-event-driven financial transaction platform originally built on Java 25,
-Spring Boot 4, Spring Batch, Gradle, and a polyglot persistence stack. The
-clone must preserve the original service boundaries, HTTP contracts, ports,
-consistency invariants, and operational characteristics while being an
-idiomatic, production-grade .NET 10 codebase.
+Delta System is an event-driven, multi-tenant financial transaction platform
+running on .NET 10 with ASP.NET Core, EF Core, Redis, Kafka, Quartz.NET, and a
+polyglot analytics store. The architecture must preserve its service
+boundaries, HTTP contracts, consistency invariants, and operational
+characteristics while staying an idiomatic, production-grade .NET codebase.
 
-The clone must use classic ASP.NET Core controllers rather than minimal APIs.
+Business endpoints must use classic ASP.NET Core controllers rather than minimal APIs.
 
 ## Decision
 
 ### Solution shape
 
 - Target `net10.0` (LTS), C# 14, and SDK 10.0.x pinned in `global.json`.
-- Keep the original 12-module decomposition: four shared libraries, seven
+- Keep the established module decomposition: four shared libraries, seven
   service hosts, and a verification suite. Test projects mirror source modules.
 - Use `Delta` as the namespace and project prefix.
 - Enforce quality through `Directory.Build.props`, central package management
@@ -33,9 +32,9 @@ The clone must use classic ASP.NET Core controllers rather than minimal APIs.
 - All business endpoints live in `[ApiController]`/`ControllerBase` classes
   under each service's `Controllers` folder. Minimal API route handlers
   (`MapGet`, `MapPost`, etc.) are not used for business endpoints.
-- Preserve original paths, JSON property names, status codes, and problem
-  semantics. Rebrand internal infrastructure identifiers from `ariel` to
-  `delta` (`delta.*` Kafka topics, `delta:*` Redis keys, `delta_*` databases).
+- Preserve stable HTTP paths, JSON property names, status codes, and problem
+  semantics. Use the `delta` namespace for internal infrastructure identifiers
+  (`delta.*` Kafka topics, `delta:*` Redis keys, `delta_*` databases).
 - Serialize with `System.Text.Json` and source-generated metadata
   (`DeltaJsonContext`) with a reflection fallback for extensibility.
 - Return RFC 9457 problem responses via `AddProblemDetails`,
@@ -43,33 +42,31 @@ The clone must use classic ASP.NET Core controllers rather than minimal APIs.
 
 ### Request context and resilience
 
-- Replace Java `ScopedValue` with an immutable `RequestContext` stored in
-  `AsyncLocal<T>` through a disposable scope. It flows across `await` and
-  `Task.WhenAll` and is cleaned up deterministically.
+- Use an immutable `RequestContext` stored in `AsyncLocal<T>` through a
+  disposable scope. It flows across `await` and `Task.WhenAll` and is cleaned
+  up deterministically.
 - Propagate `X-Correlation-Id`, `X-Tenant-Id`, and `Idempotency-Key` with a
   `DelegatingHandler`.
-- Replace Spring/Resilience4j clients with typed `HttpClient` clients built by
-  `IHttpClientFactory` and `Microsoft.Extensions.Http.Resilience` (Polly v8).
-  Retries are disabled for money-mutating POST calls; circuit breakers,
-  concurrency limiters, and timeouts remain enabled.
-- Replace `StructuredTaskScope` with `Task.WhenAll` plus a linked
-  `CancellationTokenSource` deadline. Failure/timeout degradation behavior is
-  identical: fall back to a manual-review decision.
+- Build typed `HttpClient` clients with `IHttpClientFactory` and
+  `Microsoft.Extensions.Http.Resilience` (Polly v8). Retries are disabled for
+  money-mutating POST calls; circuit breakers, concurrency limiters, and
+  timeouts remain enabled.
+- Run parallel fan-out with `Task.WhenAll` plus linked `CancellationTokenSource`
+  deadlines. On failure or timeout, risk evaluation degrades to a manual-review
+  decision and stream batches keep offsets uncommitted.
 
 ### Data and messaging
 
-- Replace JDBC/JPA and Flyway with EF Core 10, Npgsql, and EF migrations per
-  bounded schema (`ledger`, `batch`). Raw SQL is retained for
-  `FOR UPDATE SKIP LOCKED`, bulk upserts, keyset pagination, and archival.
-- Keep the transactional outbox pattern: an `OutboxEventEntity` is written in
+- Use EF Core 10 with Npgsql and bounded schemas (`ledger`, `batch`). Raw SQL
+  handles `FOR UPDATE SKIP LOCKED`, bulk upserts, keyset pagination, and archival.
+- Use the transactional outbox pattern: an `OutboxEventEntity` is written in
   the same EF transaction as the domain mutation, and a `BackgroundService`
   relays unpublished rows with `SKIP LOCKED` using a Confluent.Kafka producer
   configured with `Acks=All` and idempotence.
-- Replace Spring Kafka listener with a `BackgroundService` consumer using
-  manual commits, `Chunk()` micro-batching, and parallel sink fan-out.
-- Replace `BigDecimal` with `decimal(19,4)`, `Instant` with
-  `DateTimeOffset`/`TimeProvider`, and Java sealed interfaces with C# records
-  and pattern matching.
+- Consume Kafka events in a `BackgroundService` with manual commits, `Chunk()`
+  micro-batching, and parallel sink fan-out.
+- Model money with `decimal(19,4)`, time with `DateTimeOffset`/`TimeProvider`,
+  and domain decisions with sealed record hierarchies and pattern matching.
 
 ### Caching and Redis primitives
 
@@ -84,13 +81,12 @@ The clone must use classic ASP.NET Core controllers rather than minimal APIs.
 ### Observability and operations
 
 - Use OpenTelemetry .NET for traces, metrics, and logs over OTLP, with
-  Prometheus scraping the collector's exporter endpoint as in the original
-  deployment.
-- Expose `/health`, `/health/live`, and `/health/ready` instead of Spring
-  Actuator endpoints. Metrics remain available through OTLP/Prometheus.
+  Prometheus scraping the collector's exporter endpoint.
+- Expose `/health`, `/health/live`, and `/health/ready`. Metrics and traces are
+  available through OTLP, the collector, and Prometheus.
 - Run services on ASP.NET Core Kestrel with graceful shutdown, non-root
   chiseled .NET container images, and `PublishReadyToRun`.
-- Replace JFR/GC labs with `dotnet-trace` and `dotnet-counters` guidance.
+- Document diagnostics with `dotnet-trace` and `dotnet-counters`.
 
 ### Testing
 
@@ -103,9 +99,9 @@ The clone must use classic ASP.NET Core controllers rather than minimal APIs.
 
 ## Consequences
 
-- The codebase is idiomatic .NET rather than mechanical Java translation.
-- Behavioral parity is protected by integration tests and documented mapping.
-- Some Java platform features (Spring Batch, `ScopedValue`,
-  `StructuredTaskScope`, Resilience4j annotations) are replaced by explicit
-  .NET composition, with the trade-offs recorded in ADR-0002 and source
-  documentation.
+- The codebase is idiomatic .NET with explicit composition and clear service
+  boundaries.
+- Behavioral correctness is protected by integration, architecture, and chaos
+  tests.
+- Batch scheduling and cluster coordination are handled by Quartz.NET, with
+  batch data semantics kept explicit in the service (ADR-0002).

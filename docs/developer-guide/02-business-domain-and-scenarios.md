@@ -123,7 +123,7 @@ If a second request arrives while the first is in flight, Ingestion returns `HTT
 
 ---
 
-## 5. Decision Thresholds (Parity Reference)
+## 5. Decision Thresholds (Reference)
 
 | Rule | Value |
 | :--- | :--- |

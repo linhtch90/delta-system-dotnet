@@ -27,8 +27,8 @@ requirements:
 4. Analytics isolation from the transactional store.
 5. Batch processing that scales horizontally without lock contention.
 
-The implementation adapts the proven architecture of Project Ariel to .NET 10 while keeping
-its HTTP and behavioral contracts.
+The system is implemented on .NET 10 with stable HTTP and behavioral contracts across all
+services.
 
 ## 2. Service Boundaries
 
@@ -149,7 +149,8 @@ errors.
 - `docker-compose.yml` runs the full local infrastructure stack.
 - Kubernetes manifests include ingestion and batch deployments, health probes, HPA, and KEDA
   scalers.
-- Batch pods run as Quartz cluster nodes; scheduled triggers replace the original CronJob.
+- Batch pods run as Quartz cluster nodes; scheduled triggers manage recurring jobs without a
+  Kubernetes CronJob.
 
 ## 5. Testing and Verification
 

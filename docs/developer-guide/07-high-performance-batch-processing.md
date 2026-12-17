@@ -14,7 +14,7 @@ a thin, explicit execution layer. This guide explains the model and its invarian
   readers, chunk sizing, per-chunk transactions, checkpointing, dead-letter quarantine, and
   settlement aggregation.
 
-This split avoids building a custom scheduler while keeping Spring Batch-like data
+This split avoids building a custom scheduler while keeping chunked, checkpointed data
 semantics explicit and testable. See
 [ADR-0002](../adr/0002-quartz-net-batch-orchestration.md).
 
@@ -28,8 +28,8 @@ semantics explicit and testable. See
 | `dailySettlementReconciliationJob` | Manual launch or Quartz cron `0 15 0 * * ?` UTC | Per-tenant EOD settlement reports and cache invalidation |
 | `outboxHousekeepingJob` | Manual launch or Quartz cron `0 0 2 * * ?` UTC | Archive and prune eligible published outbox rows |
 
-The original Kubernetes CronJob is intentionally not present: scheduling lives in Quartz so
-it is cluster-safe and testable.
+Scheduling lives in Quartz rather than a Kubernetes CronJob so recurring jobs are
+cluster-safe and directly testable.
 
 ---
 

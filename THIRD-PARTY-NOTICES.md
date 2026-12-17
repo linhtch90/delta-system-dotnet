@@ -19,5 +19,3 @@ Testing packages include xUnit (Apache-2.0), NSubstitute (BSD), Microsoft.NET.Te
 Infrastructure images (PostgreSQL, Valkey, Apache Kafka, ScyllaDB, ClickHouse, Grafana,
 Loki, OpenTelemetry Collector, Prometheus) are used under their respective licenses.
 
-Delta System is an architectural and behavioral clone of Project Ariel
-(https://github.com/linhtch90/ariel-system), licensed under MIT.

@@ -1,6 +1,6 @@
 # 01 — Developer Onboarding & Quick-Start Guide
 
-Welcome to **Delta System**! This guide takes you from `git clone` to running, testing, and
+Welcome to **Delta System**! This guide takes you from a fresh checkout to running, testing, and
 understanding the full .NET 10 platform on your workstation in under 10 minutes.
 
 ---

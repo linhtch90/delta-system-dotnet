@@ -4,7 +4,7 @@ Guidance for AI coding agents and human contributors working in this repository.
 
 ## Project Overview
 
-Delta System is a .NET 10 / C# 14 clone of Project Ariel: seven ASP.NET Core services using
+Delta System is a .NET 10 / C# 14 financial transaction platform: seven ASP.NET Core services using
 classic controllers, four shared libraries, EF Core 10 persistence, Redis primitives,
 transactional outbox + Kafka, and Quartz.NET 4 batch orchestration.
 

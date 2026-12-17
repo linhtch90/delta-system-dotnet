@@ -1,11 +1,11 @@
 # Delta System — Implementation Plan
 
-This plan describes the phased delivery of the .NET 10 clone of Project Ariel and the parity
-checklist used to verify it.
+This plan describes the phased delivery of Delta System and the verification checklist used
+to confirm completion.
 
 ## Phase 0 — Discovery & Decisions
 
-- Survey Project Ariel modules, ports, HTTP contracts, SQL, concurrency and caching patterns.
+- Survey service boundaries, ports, HTTP contracts, SQL, concurrency, and caching patterns.
 - Decide on .NET 10 stack and idiomatic mappings (ADR-0001).
 - Decide on Quartz.NET 4 for batch orchestration (ADR-0002).
 - Decide on commit strategy: Conventional Commits, atomic green commits, linear history.
@@ -84,7 +84,7 @@ checklist used to verify it.
 ## Phase 6 — Deployment & CI
 
 - `.NET 10` multi-stage Dockerfile.
-- `docker-compose.yml` with rebranded services.
+- `docker-compose.yml` with the full Delta infrastructure stack.
 - Kubernetes manifests (deployments, HPA, KEDA) without CronJob.
 - Observability configs.
 - Quartz schema provisioning notes.
@@ -113,21 +113,20 @@ checklist used to verify it.
 
 **Status:** Pending final run at the end of Phase 7.
 
-## Parity Checklist
+## Verification Checklist
 
-| Area | Ariel | Delta | Status |
-| :--- | :--- | :--- | :---: |
-| Service count and names | 7 services | 7 services | Done |
-| Ports | 8080–8086 | 8080–8086 (container 8080 mapped) | Done |
-| HTTP paths/JSON/status | Defined | Preserved | Done |
-| Idempotency semantics | Acquire/lookup/complete/release | Same | Done |
-| Risk scoring thresholds | Defined | Preserved | Done |
-| Ledger + outbox transaction | Same TX | Same TX | Done |
-| Outbox relay | `SKIP LOCKED`, acks-all | Same | Done |
-| Stream sinks | ClickHouse, Scylla, Redis invalidation | Same | Done |
-| Query adapters | ClickHouse, Scylla, near cache | Same | Done |
-| Batch jobs | 3 Spring Batch jobs | 3 Quartz-orchestrated jobs | Done (ADR-0002) |
-| Scheduling | K8s CronJob | Quartz UTC cron triggers | Done |
-| Diagnostics lab | JFR/ZGC tests | .NET diagnostics documented + in-process suites | Documented |
-| Docs & agent rules | Present | Present | Done |
-| Blog series | 30 posts | Not reproduced | Out of scope |
+| Area | Implementation | Status |
+| :--- | :--- | :---: |
+| Service count and names | 7 services | Done |
+| Ports | 8080–8086 (container 8080 mapped) | Done |
+| HTTP paths/JSON/status | Defined and tested | Done |
+| Idempotency semantics | Acquire/lookup/complete/release | Done |
+| Risk scoring thresholds | Documented and tested | Done |
+| Ledger + outbox transaction | Same transaction | Done |
+| Outbox relay | `SKIP LOCKED`, acks-all | Done |
+| Stream sinks | ClickHouse, Scylla, Redis invalidation | Done |
+| Query adapters | ClickHouse, Scylla, near cache | Done |
+| Batch jobs | 3 Quartz-orchestrated jobs | Done (ADR-0002) |
+| Scheduling | Quartz UTC cron triggers | Done |
+| Diagnostics | .NET diagnostics documented + in-process suites | Documented |
+| Docs & agent rules | Present | Done |

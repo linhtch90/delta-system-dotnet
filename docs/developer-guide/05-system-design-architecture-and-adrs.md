@@ -42,19 +42,17 @@ Full diagrams are in `docs/architecture/` (`.puml` sources). The narrative versi
 
 ### 3.1 Classic controllers, not minimal APIs
 
-Business endpoints are `[ApiController]` classes. This matches Project Ariel's controller
-structure, keeps routing/validation attributes declarative, and makes the codebase easy to
-navigate for .NET teams. Minimal API usage is limited to infrastructure health endpoints
-mapped from a shared extension.
+Business endpoints are `[ApiController]` classes. This keeps routing and validation
+attributes declarative and makes the codebase easy to navigate for .NET teams. Minimal API
+usage is limited to infrastructure health endpoints mapped from a shared extension.
 
 ### 3.2 `AsyncLocal` request context instead of `ScopedValue`
 
-Java 25's `ScopedValue` has no direct .NET equivalent. `RequestContextHolder` stores an
-immutable `RequestContext` in `AsyncLocal<T>` with a disposable scope, so it flows across
-`await`, `Task.WhenAll`, and background continuations started within the scope. The scope
-is cleaned up deterministically.
+`RequestContextHolder` stores an immutable `RequestContext` in `AsyncLocal<T>` with a
+disposable scope, so it flows across `await`, `Task.WhenAll`, and background continuations
+started within the scope. The scope is cleaned up deterministically.
 
-### 3.3 `Task.WhenAll` + linked deadlines instead of `StructuredTaskScope`
+### 3.3 `Task.WhenAll` + linked deadlines
 
 Risk evaluation and stream sink fan-out run in parallel tasks. A linked
 `CancellationTokenSource` enforces the deadline. Failure handling is explicit: risk returns

@@ -12,7 +12,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<IDistributedKV, InMemoryDistributedKV>();
 builder.Services.AddSingleton<ITwoTierNearCache, TwoTierNearCache>();
 
-var clickHouseEnabled = builder.Configuration.GetValue("Delta:ClickHouse:Enabled", builder.Configuration.GetValue("ARIEL_CLICKHOUSE_ENABLED", false));
+var clickHouseEnabled = builder.Configuration.GetValue("Delta:ClickHouse:Enabled", false);
 if (clickHouseEnabled)
 {
     var clickHouseUrl = builder.Configuration["CLICKHOUSE_URL"]
