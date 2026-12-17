@@ -49,5 +49,9 @@ dotnet_diagnostic.CA2208.severity = suggestion
 dotnet_diagnostic.CA1852.severity = warning
 dotnet_diagnostic.CA1861.severity = warning
 
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1515.severity = none
+
 [*.{yml,yaml}]
 indent_size = 2
