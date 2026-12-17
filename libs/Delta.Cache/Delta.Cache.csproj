@@ -9,4 +9,8 @@
   <ItemGroup>
     <PackageReference Include="StackExchange.Redis" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Delta.Common.Domain\Delta.Common.Domain.csproj" />
+    <ProjectReference Include="..\Delta.Observability\Delta.Observability.csproj" />
+  </ItemGroup>
 </Project>
