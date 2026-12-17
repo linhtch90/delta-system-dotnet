@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>Delta.QueryService</RootNamespace>
+    <AssemblyName>Delta.QueryService</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CassandraCSharpDriver" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\libs\Delta.Common.Domain\Delta.Common.Domain.csproj" />
+    <ProjectReference Include="..\..\libs\Delta.Cache\Delta.Cache.csproj" />
+    <ProjectReference Include="..\..\libs\Delta.Observability\Delta.Observability.csproj" />
+  </ItemGroup>
+</Project>

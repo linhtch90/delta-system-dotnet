@@ -1,0 +1,32 @@
+<Solution>
+  <Folder Name="/libs/">
+    <Project Path="libs/Delta.Cache/Delta.Cache.csproj" />
+    <Project Path="libs/Delta.Common.Domain/Delta.Common.Domain.csproj" />
+    <Project Path="libs/Delta.Observability/Delta.Observability.csproj" />
+    <Project Path="libs/Delta.Outbox/Delta.Outbox.csproj" />
+  </Folder>
+  <Folder Name="/services/">
+    <Project Path="services/Delta.BatchProcessor/Delta.BatchProcessor.csproj" />
+    <Project Path="services/Delta.EdgeGateway/Delta.EdgeGateway.csproj" />
+    <Project Path="services/Delta.IngestionService/Delta.IngestionService.csproj" />
+    <Project Path="services/Delta.LedgerService/Delta.LedgerService.csproj" />
+    <Project Path="services/Delta.QueryService/Delta.QueryService.csproj" />
+    <Project Path="services/Delta.RiskEngine/Delta.RiskEngine.csproj" />
+    <Project Path="services/Delta.StreamProcessor/Delta.StreamProcessor.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Delta.Architecture.Tests/Delta.Architecture.Tests.csproj" />
+    <Project Path="tests/Delta.BatchProcessor.Tests/Delta.BatchProcessor.Tests.csproj" />
+    <Project Path="tests/Delta.Cache.Tests/Delta.Cache.Tests.csproj" />
+    <Project Path="tests/Delta.Common.Domain.Tests/Delta.Common.Domain.Tests.csproj" />
+    <Project Path="tests/Delta.EdgeGateway.Tests/Delta.EdgeGateway.Tests.csproj" />
+    <Project Path="tests/Delta.IngestionService.Tests/Delta.IngestionService.Tests.csproj" />
+    <Project Path="tests/Delta.LedgerService.Tests/Delta.LedgerService.Tests.csproj" />
+    <Project Path="tests/Delta.LoadAndChaos.Tests/Delta.LoadAndChaos.Tests.csproj" />
+    <Project Path="tests/Delta.Observability.Tests/Delta.Observability.Tests.csproj" />
+    <Project Path="tests/Delta.Outbox.Tests/Delta.Outbox.Tests.csproj" />
+    <Project Path="tests/Delta.QueryService.Tests/Delta.QueryService.Tests.csproj" />
+    <Project Path="tests/Delta.RiskEngine.Tests/Delta.RiskEngine.Tests.csproj" />
+    <Project Path="tests/Delta.StreamProcessor.Tests/Delta.StreamProcessor.Tests.csproj" />
+  </Folder>
+</Solution>

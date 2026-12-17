@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>Delta.LedgerService</RootNamespace>
+    <AssemblyName>Delta.LedgerService</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\libs\Delta.Common.Domain\Delta.Common.Domain.csproj" />
+    <ProjectReference Include="..\..\libs\Delta.Observability\Delta.Observability.csproj" />
+    <ProjectReference Include="..\..\libs\Delta.Outbox\Delta.Outbox.csproj" />
+  </ItemGroup>
+</Project>

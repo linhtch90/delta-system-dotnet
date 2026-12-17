@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>Delta.IngestionService</RootNamespace>
+    <AssemblyName>Delta.IngestionService</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\libs\Delta.Common.Domain\Delta.Common.Domain.csproj" />
+    <ProjectReference Include="..\..\libs\Delta.Cache\Delta.Cache.csproj" />
+    <ProjectReference Include="..\..\libs\Delta.Observability\Delta.Observability.csproj" />
+  </ItemGroup>
+</Project>

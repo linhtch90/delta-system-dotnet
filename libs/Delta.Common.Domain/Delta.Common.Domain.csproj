@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Delta.Common.Domain</RootNamespace>
+    <AssemblyName>Delta.Common.Domain</AssemblyName>
+  </PropertyGroup>
+</Project>
