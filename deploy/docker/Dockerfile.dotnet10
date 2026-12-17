@@ -16,8 +16,11 @@ COPY services ./services
 COPY tests ./tests
 
 RUN dotnet restore "${SERVICE_PROJECT}" --locked-mode
+RUN dotnet restore "${SERVICE_PROJECT}" -r linux-x64 --force-evaluate --no-cache
 RUN dotnet publish "${SERVICE_PROJECT}" \
     -c Release \
+    -r linux-x64 \
+    --self-contained false \
     --no-restore \
     -o /app/publish \
     -p:PublishReadyToRun=true \

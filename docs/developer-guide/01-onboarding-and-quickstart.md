@@ -176,6 +176,16 @@ K6=true REQUESTS=10000 ./tests/load-test.sh
 
 ---
 
+## 4.5 Container Image Builds and RID Notes
+
+`Directory.Build.props` sets `RestorePackagesWithLockFile=true`, so `dotnet restore --locked-mode`
+is the canonical restore for tests and CI. Container builds use `-r linux-x64` because
+ReadyToRun publication targets that RID. The shared Dockerfile therefore performs a locked
+restore first, then runs a RID-aware `--force-evaluate` restore inside the build layer before
+publishing with `--no-restore`; this produces the `net10.0/linux-x64` assets needed by
+`PublishReadyToRun=true`. The repository lock files remain authoritative for local/CI
+`--locked-mode` restores and do not encode a production RID.
+
 ## 5. Environment Variables Reference
 
 | Variable | Used By | Default |
