@@ -33,9 +33,17 @@ public static class DeltaResilienceExtensions
 
         builder.AddStandardResilienceHandler(standard =>
         {
-            standard.Retry.MaxRetryAttempts = settings.EnableRetry ? settings.MaxRetryAttempts : 0;
-            standard.Retry.Delay = TimeSpan.FromMilliseconds(100);
-            standard.Retry.UseJitter = true;
+            if (settings.EnableRetry)
+            {
+                standard.Retry.MaxRetryAttempts = settings.MaxRetryAttempts;
+                standard.Retry.Delay = TimeSpan.FromMilliseconds(100);
+                standard.Retry.UseJitter = true;
+            }
+            else
+            {
+                standard.Retry.MaxRetryAttempts = 1;
+                standard.Retry.ShouldHandle = _ => Polly.PredicateResult.False();
+            }
 
             standard.AttemptTimeout.Timeout = settings.AttemptTimeout;
             standard.TotalRequestTimeout.Timeout = settings.TotalRequestTimeout;
