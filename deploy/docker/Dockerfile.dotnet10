@@ -1,0 +1,40 @@
+# ==============================================================================
+# Delta System — Multi-Stage .NET 10 (SDK + Chiseled ASP.NET Runtime) Dockerfile
+# Build example:
+#   docker build -f deploy/docker/Dockerfile.dotnet10 \
+#     --build-arg SERVICE_PROJECT=services/Delta.EdgeGateway/Delta.EdgeGateway.csproj \
+#     -t ghcr.io/linhtch90/delta-edge-gateway:1.0.0 .
+# ==============================================================================
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0-noble AS build
+WORKDIR /src
+ARG SERVICE_PROJECT
+
+COPY global.json NuGet.config Directory.Build.props Directory.Packages.props Delta.slnx ./
+COPY libs ./libs
+COPY services ./services
+COPY tests ./tests
+
+RUN dotnet restore "${SERVICE_PROJECT}" --locked-mode
+RUN dotnet publish "${SERVICE_PROJECT}" \
+    -c Release \
+    --no-restore \
+    -o /app/publish \
+    -p:PublishReadyToRun=true \
+    -p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled AS runtime
+WORKDIR /app
+
+ENV ASPNETCORE_URLS=http://+:8080 \
+    ASPNETCORE_HTTP_PORTS=8080 \
+    DOTNET_EnableDiagnostics=1 \
+    DOTNET_TieredPGO=true \
+    DOTNET_TC_QuickJitForLoops=true
+
+COPY --from=build /app/publish ./
+USER $APP_UID
+
+EXPOSE 8080
+
+ENTRYPOINT ["dotnet"]

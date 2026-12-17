@@ -1,0 +1,39 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: delta-stream-processor-kafka-scaler
+  namespace: delta-prod
+spec:
+  scaleTargetRef:
+    name: delta-stream-processor
+  pollingInterval: 10
+  cooldownPeriod: 180
+  minReplicaCount: 3
+  maxReplicaCount: 64
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: delta-kafka.delta-prod.svc.cluster.local:9092
+        consumerGroup: delta-stream-processor-group
+        topic: delta.transactions.validated
+        lagThreshold: "5000"
+        offsetResetPolicy: latest
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: delta-batch-processor-scaler
+  namespace: delta-prod
+spec:
+  scaleTargetRef:
+    name: delta-batch-processor
+  pollingInterval: 15
+  cooldownPeriod: 300
+  minReplicaCount: 2
+  maxReplicaCount: 32
+  triggers:
+    - type: postgresql
+      metadata:
+        connectionFromEnv: Delta__Batch__KedaConnection
+        query: "SELECT count(*) FROM batch_job_partitions WHERE status IN ('PENDING','RUNNING')"
+        targetQueryValue: "8"
