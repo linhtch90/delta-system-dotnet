@@ -98,8 +98,8 @@ instead of charging the customer twice. A retry arriving during execution is rej
 conflict instead of racing the first request.
 
 The lock and cache mechanics are covered in
-[Series 2, Part 5 — Two-Tier Near Cache Internals](../series-2-production-dotnet10-deep-dives/README.md)
-(planned) and the implementation lives in
+[Series 2, Part 5 — Two-Tier Near Cache Internals](../series-2-production-dotnet10-deep-dives/part-05-two-tier-near-cache-internals.md)
+and the implementation lives in
 [`DistributedIdempotencyService`](../../../libs/Delta.Cache/IdempotencyServices.cs).
 
 ## Step 3 — Risk evaluation runs before money moves

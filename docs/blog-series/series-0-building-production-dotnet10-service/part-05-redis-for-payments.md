@@ -211,7 +211,7 @@ limiting and fallback.
 ## Next reading
 
 - [Series 0, Part 4 — Persistence Without Surprises](part-04-persistence-and-outbox.md)
-- [Series 2, Part 5 — Two-Tier Near Cache Internals](../series-2-production-dotnet10-deep-dives/README.md) *(planned)*
+- [Series 2, Part 5 — Two-Tier Near Cache Internals](../series-2-production-dotnet10-deep-dives/part-05-two-tier-near-cache-internals.md)
 - [Series 3, Part 1 — Benchmarking Honestly](../series-3-reliability-performance-lab/part-01-benchmarking-honestly.md)
 
 ---

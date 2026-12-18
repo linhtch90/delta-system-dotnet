@@ -26,11 +26,11 @@ By the end of this series you will be able to:
 | Part | Title | Status | Focus |
 | :---: | :--- | :---: | :--- |
 | 1 | [Benchmarking Honestly: Open-Loop Load, Tail Latency & Coordinated Omission](part-01-benchmarking-honestly.md) | Published | Measurement discipline and evidence |
-| 2 | Backpressure and Noisy Neighbors: Rate Limits, Concurrency Limiters & Bulkheads | Planned | Isolation and load shedding |
-| 3 | Chaos Engineering in .NET: Dependency Outages, Deadlines, Redis Blackouts & Poison Pills | Planned | Failure injection and degradation |
-| 4 | Profiling .NET 10: `dotnet-trace`, `dotnet-counters`, GC & Thread Pool | Planned | Profiling workflow |
-| 5 | Database & Batch Performance Physics: Keyset Pagination, Plans & Bulk Writes | Planned | Data performance |
-| 6 | Capacity Math for .NET Systems: Little’s Law, USL & Scaling Queues and Workers | Planned | Capacity planning |
+| 2 | [Backpressure and Noisy Neighbors: Rate Limits, Concurrency Limiters & Bulkheads](part-02-backpressure-and-noisy-neighbors.md) | Published | Isolation and load shedding |
+| 3 | [Chaos Engineering in .NET: Dependency Outages, Deadlines, Redis Blackouts & Poison Pills](part-03-chaos-engineering-in-dotnet.md) | Published | Failure injection and degradation |
+| 4 | [Profiling .NET 10: `dotnet-trace`, `dotnet-counters`, GC & Thread Pool](part-04-profiling-dotnet-10.md) | Published | Profiling workflow |
+| 5 | [Database & Batch Performance Physics: Keyset Pagination, Plans & Bulk Writes](part-05-database-and-batch-performance-physics.md) | Published | Data performance |
+| 6 | [Capacity Math for .NET Systems: Little’s Law, USL & Scaling Queues and Workers](part-06-capacity-math-for-dotnet-systems.md) | Published | Capacity planning |
 
 ## Prerequisites
 

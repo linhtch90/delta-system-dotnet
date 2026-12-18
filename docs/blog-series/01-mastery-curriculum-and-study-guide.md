@@ -39,12 +39,12 @@ engineering judgment.
 ### Track A — Foundations (beginner → intermediate)
 
 - [A1 — From Monolith to Services: Tracing One $50 Payment End to End](series-0-building-production-dotnet10-service/part-01-from-monolith-to-services.md)
-- A2 — Your First Production-Grade .NET 10 API *(planned)*
-- A3 — Calling Downstream Services Safely *(planned)*
-- A4 — Persistence Without Surprises *(planned)*
-- A5 — Redis for Payments *(planned)*
-- A6 — Events in Motion *(planned)*
-- A7 — Run and Test the Whole Stack Locally Without Docker *(planned)*
+- [A2 — Your First Production-Grade .NET 10 API](series-0-building-production-dotnet10-service/part-02-first-production-grade-api.md)
+- [A3 — Calling Downstream Services Safely](series-0-building-production-dotnet10-service/part-03-calling-downstream-services-safely.md)
+- [A4 — Persistence Without Surprises](series-0-building-production-dotnet10-service/part-04-persistence-and-outbox.md)
+- [A5 — Redis for Payments](series-0-building-production-dotnet10-service/part-05-redis-for-payments.md)
+- [A6 — Events in Motion](series-0-building-production-dotnet10-service/part-06-kafka-workers-and-quartz-jobs.md)
+- [A7 — Run and Test the Whole Stack Locally Without Docker](series-0-building-production-dotnet10-service/part-07-run-and-test-locally.md)
 
 Companion references:
 [Onboarding guide](../developer-guide/01-onboarding-and-quickstart.md) ·
@@ -53,10 +53,10 @@ Companion references:
 ### Track B — System Architecture (mid-level → senior)
 
 - [B1 — Service Boundaries That Hold: CQRS, Data Ownership & Polyglot Persistence](series-1-architecture-of-real-time-fintech/part-01-service-boundaries-that-hold.md)
-- B2 — The Fast Path *(planned)*
-- B3 — Eventual Consistency by Design *(planned)*
-- B4 — Batch at Scale with Quartz.NET 4 *(planned)*
-- B5 — Day-2 Operations *(planned)*
+- [B2 — The Fast Path](series-1-architecture-of-real-time-fintech/part-02-the-fast-path.md)
+- [B3 — Eventual Consistency by Design](series-1-architecture-of-real-time-fintech/part-03-eventual-consistency-by-design.md)
+- [B4 — Batch at Scale with Quartz.NET 4](series-1-architecture-of-real-time-fintech/part-04-batch-at-scale-with-quartz.md)
+- [B5 — Day-2 Operations](series-1-architecture-of-real-time-fintech/part-05-day-2-operations.md)
 
 Companion references:
 [System design guide](../developer-guide/05-system-design-architecture-and-adrs.md) ·
@@ -66,12 +66,12 @@ Companion references:
 ### Track C — .NET 10 Implementation (senior)
 
 - [C1 — AsyncLocal, DelegatingHandlers & Correlation: Request Context Done Right](series-2-production-dotnet10-deep-dives/part-01-asynclocal-correlation-request-context.md)
-- C2 — Resilience in .NET with Polly v8 *(planned)*
-- C3 — EF Core 10 in Production *(planned)*
-- C4 — The Transactional Outbox in .NET *(planned)*
-- C5 — Two-Tier Near Cache Internals *(planned)*
-- C6 — Stream Processing in .NET *(planned)*
-- C7 — OpenTelemetry for .NET 10 *(planned)*
+- [C2 — Resilience in .NET with Polly v8](series-2-production-dotnet10-deep-dives/part-02-resilience-with-polly-v8.md)
+- [C3 — EF Core 10 in Production](series-2-production-dotnet10-deep-dives/part-03-ef-core-10-in-production.md)
+- [C4 — The Transactional Outbox in .NET](series-2-production-dotnet10-deep-dives/part-04-transactional-outbox-in-dotnet.md)
+- [C5 — Two-Tier Near Cache Internals](series-2-production-dotnet10-deep-dives/part-05-two-tier-near-cache-internals.md)
+- [C6 — Stream Processing in .NET](series-2-production-dotnet10-deep-dives/part-06-stream-processing-in-dotnet.md)
+- [C7 — OpenTelemetry for .NET 10](series-2-production-dotnet10-deep-dives/part-07-opentelemetry-for-dotnet-10.md)
 
 Companion references:
 [Codebase tour](../developer-guide/03-dotnet10-codebase-tour.md) ·
@@ -80,11 +80,11 @@ Companion references:
 ### Track D — Reliability & Performance (senior → staff)
 
 - [D1 — Benchmarking Honestly: Open-Loop Load, Tail Latency & Coordinated Omission](series-3-reliability-performance-lab/part-01-benchmarking-honestly.md)
-- D2 — Backpressure and Noisy Neighbors *(planned)*
-- D3 — Chaos Engineering in .NET *(planned)*
-- D4 — Profiling .NET 10 *(planned)*
-- D5 — Database & Batch Performance Physics *(planned)*
-- D6 — Capacity Math for .NET Systems *(planned)*
+- [D2 — Backpressure and Noisy Neighbors](series-3-reliability-performance-lab/part-02-backpressure-and-noisy-neighbors.md)
+- [D3 — Chaos Engineering in .NET](series-3-reliability-performance-lab/part-03-chaos-engineering-in-dotnet.md)
+- [D4 — Profiling .NET 10](series-3-reliability-performance-lab/part-04-profiling-dotnet-10.md)
+- [D5 — Database & Batch Performance Physics](series-3-reliability-performance-lab/part-05-database-and-batch-performance-physics.md)
+- [D6 — Capacity Math for .NET Systems](series-3-reliability-performance-lab/part-06-capacity-math-for-dotnet-systems.md)
 
 Companion references:
 [Performance, load and chaos testing](../developer-guide/06-performance-load-and-chaos-testing.md) ·
@@ -92,9 +92,9 @@ Companion references:
 
 ### Track E — Engineering Practice (lead / staff)
 
-- E1 — The Zero-Docker Test Pyramid for Distributed .NET Systems *(planned)*
-- E2 — Build Guardrails and Supply Chain *(planned)*
-- E3 — AI-Assisted Engineering That Ships *(planned)*
+- [E1 — The Zero-Docker Test Pyramid for Distributed .NET Systems](series-4-engineering-practice-ai-native/part-01-zero-docker-test-pyramid.md)
+- [E2 — Build Guardrails and Supply Chain](series-4-engineering-practice-ai-native/part-02-build-guardrails-and-supply-chain.md)
+- [E3 — AI-Assisted Engineering That Ships](series-4-engineering-practice-ai-native/part-03-ai-assisted-engineering-that-ships.md)
 
 Companion references:
 [AGENTS.md](../../AGENTS.md) ·

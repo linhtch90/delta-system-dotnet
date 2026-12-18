@@ -26,10 +26,10 @@ By the end of this series you will be able to:
 | Part | Title | Status | Focus |
 | :---: | :--- | :---: | :--- |
 | 1 | [Service Boundaries That Hold: CQRS, Data Ownership & Polyglot Persistence](part-01-service-boundaries-that-hold.md) | Published | Boundaries, data ownership, store selection |
-| 2 | The Fast Path: Risk Before Mutation, Idempotent Checkout & ACID Ledger | Planned | Transaction invariants in one path |
-| 3 | Eventual Consistency by Design: Outbox → Kafka → ClickHouse & ScyllaDB | Planned | Streaming and analytical read model |
-| 4 | Batch at Scale with Quartz.NET 4: Partitioned Ingestion, Settlement & Housekeeping | Planned | Batch architecture |
-| 5 | Day-2 Operations: OpenTelemetry, Probes, Kubernetes & Autoscaling | Planned | Operating the platform |
+| 2 | [The Fast Path: Risk Before Mutation, Idempotent Checkout & ACID Ledger](part-02-the-fast-path.md) | Published | Transaction invariants in one path |
+| 3 | [Eventual Consistency by Design: Outbox → Kafka → ClickHouse & ScyllaDB](part-03-eventual-consistency-by-design.md) | Published | Streaming and analytical read model |
+| 4 | [Batch at Scale with Quartz.NET 4: Partitioned Ingestion, Settlement & Housekeeping](part-04-batch-at-scale-with-quartz.md) | Published | Batch architecture |
+| 5 | [Day-2 Operations: OpenTelemetry, Probes, Kubernetes & Autoscaling](part-05-day-2-operations.md) | Published | Operating the platform |
 
 ## Prerequisites
 

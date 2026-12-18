@@ -28,12 +28,12 @@ By the end of this series you will be able to:
 | Part | Title | Status | Focus |
 | :---: | :--- | :---: | :--- |
 | 1 | [From Monolith to Services: Tracing One $50 Payment End to End](part-01-from-monolith-to-services.md) | Published | Boundaries and the end-to-end payment path |
-| 2 | Your First Production-Grade .NET 10 API: Classic Controllers, Records & Problem Details | Planned | Controllers, validation, JSON, error responses |
-| 3 | Calling Downstream Services Safely: Typed HttpClients, Deadlines & Correlation | Planned | Typed clients and context propagation |
-| 4 | Persistence Without Surprises: EF Core Transactions & the Transactional Outbox | Planned | Atomic ledger + outbox |
-| 5 | Redis for Payments: Idempotency, Caching & Atomic Lua Without Race Conditions | Planned | Idempotency, cache, Lua, fallbacks |
-| 6 | Events in Motion: Kafka Consumers, Background Workers & Quartz.NET Jobs | Planned | Stream consumer and scheduled jobs |
-| 7 | Run and Test the Whole Stack Locally Without Docker | Planned | Offline tests and local stack |
+| 2 | [Your First Production-Grade .NET 10 API: Classic Controllers, Records & Problem Details](part-02-first-production-grade-api.md) | Published | Controllers, validation, JSON, error responses |
+| 3 | [Calling Downstream Services Safely: Typed HttpClients, Deadlines & Correlation](part-03-calling-downstream-services-safely.md) | Published | Typed clients and context propagation |
+| 4 | [Persistence Without Surprises: EF Core Transactions & the Transactional Outbox](part-04-persistence-and-outbox.md) | Published | Atomic ledger + outbox |
+| 5 | [Redis for Payments: Idempotency, Caching & Atomic Lua Without Race Conditions](part-05-redis-for-payments.md) | Published | Idempotency, cache, Lua, fallbacks |
+| 6 | [Events in Motion: Kafka Consumers, Background Workers & Quartz.NET Jobs](part-06-kafka-workers-and-quartz-jobs.md) | Published | Stream consumer and scheduled jobs |
+| 7 | [Run and Test the Whole Stack Locally Without Docker](part-07-run-and-test-locally.md) | Published | Offline tests and local stack |
 
 ## Prerequisites
 

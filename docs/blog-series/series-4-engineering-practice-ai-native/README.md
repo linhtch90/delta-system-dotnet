@@ -24,9 +24,9 @@ By the end of this series you will be able to:
 
 | Part | Title | Status | Focus |
 | :---: | :--- | :---: | :--- |
-| 1 | The Zero-Docker Test Pyramid for Distributed .NET Systems | Planned | Offline testing and architecture tests |
-| 2 | Build Guardrails and Supply Chain: Analyzers, Lock Files, Chiseled Images & CI | Planned | Build and release safety |
-| 3 | AI-Assisted Engineering That Ships: AGENTS.md, Skills, Architecture Tests & Review Loops | Planned | Agentic engineering governance |
+| 1 | [The Zero-Docker Test Pyramid for Distributed .NET Systems](part-01-zero-docker-test-pyramid.md) | Published | Offline testing and architecture tests |
+| 2 | [Build Guardrails and Supply Chain: Analyzers, Lock Files, Chiseled Images & CI](part-02-build-guardrails-and-supply-chain.md) | Published | Build and release safety |
+| 3 | [AI-Assisted Engineering That Ships: AGENTS.md, Skills, Architecture Tests & Review Loops](part-03-ai-assisted-engineering-that-ships.md) | Published | Agentic engineering governance |
 
 ## Prerequisites
 

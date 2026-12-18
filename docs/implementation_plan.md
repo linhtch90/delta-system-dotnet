@@ -124,9 +124,9 @@ to confirm completion.
   - Series 2 Part 1 — AsyncLocal, DelegatingHandlers & Correlation
   - Series 3 Part 1 — Benchmarking Honestly
 - Series index pages for all five series.
-- Remaining 24 planned articles scheduled for the 14-week cadence in the roadmap.
+- All 28 catalog articles published and validated.
 
-**Status:** Phase 0 and launch set complete; publication cadence planned.
+**Status:** Complete.
 
 ## Verification Checklist
 

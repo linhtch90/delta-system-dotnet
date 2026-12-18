@@ -231,7 +231,7 @@ and that a rolled-back transaction leaves no outbox row.
 ## Next reading
 
 - [Series 0, Part 2 — Classic Controllers, Records & Problem Details](part-02-first-production-grade-api.md)
-- [Series 2, Part 4 — The Transactional Outbox in .NET](../series-2-production-dotnet10-deep-dives/README.md) *(planned)*
+- [Series 2, Part 4 — The Transactional Outbox in .NET](../series-2-production-dotnet10-deep-dives/part-04-transactional-outbox-in-dotnet.md)
 - [Architecture deep dive](../../architecture/architecture-deep-dive.md)
 
 ---

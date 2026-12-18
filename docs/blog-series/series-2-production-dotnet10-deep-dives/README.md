@@ -27,12 +27,12 @@ By the end of this series you will be able to:
 | Part | Title | Status | Focus |
 | :---: | :--- | :---: | :--- |
 | 1 | [AsyncLocal, DelegatingHandlers & Correlation: Request Context Done Right](part-01-asynclocal-correlation-request-context.md) | Published | Request context and propagation |
-| 2 | Resilience in .NET with Polly v8: Timeouts, Circuit Breakers & Bulkheads | Planned | Typed client resilience |
-| 3 | EF Core 10 in Production: Concurrency Tokens, Explicit Transactions & Raw SQL | Planned | Persistence boundaries |
-| 4 | The Transactional Outbox in .NET: SKIP LOCKED, At-Least-Once & Idempotent Consumers | Planned | Outbox relay |
-| 5 | Two-Tier Near Cache Internals: Single-Flight, Pub/Sub Invalidation & Redis Lua | Planned | Cache coherence |
-| 6 | Stream Processing in .NET: Channels, Micro-Batches & Parallel Sink Fan-Out | Planned | Stream processor |
-| 7 | OpenTelemetry for .NET 10: Traces, Metrics, Logs & Health Checks | Planned | Observability |
+| 2 | [Resilience in .NET with Polly v8: Timeouts, Circuit Breakers & Bulkheads](part-02-resilience-with-polly-v8.md) | Published | Typed client resilience |
+| 3 | [EF Core 10 in Production: Concurrency Tokens, Explicit Transactions & Raw SQL](part-03-ef-core-10-in-production.md) | Published | Persistence boundaries |
+| 4 | [The Transactional Outbox in .NET: SKIP LOCKED, At-Least-Once & Idempotent Consumers](part-04-transactional-outbox-in-dotnet.md) | Published | Outbox relay |
+| 5 | [Two-Tier Near Cache Internals: Single-Flight, Pub/Sub Invalidation & Redis Lua](part-05-two-tier-near-cache-internals.md) | Published | Cache coherence |
+| 6 | [Stream Processing in .NET: Channels, Micro-Batches & Parallel Sink Fan-Out](part-06-stream-processing-in-dotnet.md) | Published | Stream processor |
+| 7 | [OpenTelemetry for .NET 10: Traces, Metrics, Logs & Health Checks](part-07-opentelemetry-for-dotnet-10.md) | Published | Observability |
 
 ## Prerequisites
 
