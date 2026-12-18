@@ -16,6 +16,17 @@ env:
   CI: "true"
 
 jobs:
+  docs-validation:
+    name: Documentation & Blog Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+
+      - name: Validate blog metadata, links, code references, and standalone language
+        run: python3 scripts/validate_blog.py
+
   build-and-verify:
     name: Build, Unit/Integration Tests, Architecture & Chaos Benchmarks
     runs-on: ubuntu-latest
@@ -42,7 +53,7 @@ jobs:
       - name: Audit dependencies for known vulnerabilities
         run: dotnet list Delta.slnx package --vulnerable --include-transitive --no-restore
 
-      - name: Execute full 12-project test, architecture, and chaos suites
+      - name: Execute full test, architecture, and chaos suites
         run: dotnet test Delta.slnx -c Release --no-build --collect:"XPlat Code Coverage" --results-directory ./artifacts/test-results
 
       - name: Publish test results and coverage artifacts
