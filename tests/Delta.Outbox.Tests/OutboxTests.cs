@@ -50,7 +50,7 @@ public sealed class OutboxTests
 
         var sink = Substitute.For<IOutboxEventSink>();
         var scopeFactory = new ScopeFactory(dbContext);
-        var coordinator = new OutboxRelayCoordinator(
+        var coordinator = new OutboxRelayCoordinator<OutboxContext>(
             scopeFactory,
             sink,
             new OutboxRelayOptions { BatchSize = 1 },
@@ -124,7 +124,7 @@ public sealed class OutboxTests
 
         private sealed class ServiceProvider(DbContext context) : IServiceProvider
         {
-            public object? GetService(Type serviceType) => serviceType == typeof(DbContext) ? context : null;
+            public object? GetService(Type serviceType) => serviceType == typeof(OutboxContext) ? context : null;
         }
     }
 }

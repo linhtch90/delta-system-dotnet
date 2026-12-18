@@ -6,9 +6,6 @@ namespace Delta.Cache;
 
 public sealed class DistributedIdempotencyService : IIdempotencyService
 {
-    private const string AcquiredPrefix = "ACQUIRED:";
-    private const string CompletedPrefix = "D";
-
     private readonly IDistributedKV _kv;
     private readonly TimeProvider _timeProvider;
 
@@ -22,33 +19,27 @@ public sealed class DistributedIdempotencyService : IIdempotencyService
     {
         var redisKey = CacheKeyPrefixes.IdempotencyPrefix + idempotencyKey;
         var lockToken = Guid.NewGuid().ToString("N");
-        var ttlSeconds = (int)TimeSpan.FromSeconds(30).TotalSeconds;
+        var ttl = TimeSpan.FromSeconds(30);
 
-        var acquired = await _kv.SetIfNotExistsAsync(redisKey, lockToken, TimeSpan.FromSeconds(ttlSeconds), cancellationToken).ConfigureAwait(false);
-        return acquired ? lockToken : string.Empty;
+        var result = await _kv.AcquireIdempotencyAsync(redisKey, lockToken, ttl, cancellationToken).ConfigureAwait(false);
+        return result.StartsWith(IdempotencyConstants.AcquiredPrefix, StringComparison.Ordinal)
+            ? lockToken
+            : string.Empty;
     }
 
-    public async Task CompleteAsync(string idempotencyKey, string lockToken, string responseJson, TimeSpan ttl, CancellationToken cancellationToken = default)
-    {
-        var redisKey = CacheKeyPrefixes.IdempotencyPrefix + idempotencyKey;
-        var existing = await _kv.GetAsync(redisKey, cancellationToken).ConfigureAwait(false);
-        if (existing is not null && existing != lockToken && !existing.StartsWith(CompletedPrefix, StringComparison.Ordinal))
-        {
-            return;
-        }
+    public Task CompleteAsync(string idempotencyKey, string lockToken, string responseJson, TimeSpan ttl, CancellationToken cancellationToken = default) =>
+        _kv.CompleteIdempotencyAsync(
+            CacheKeyPrefixes.IdempotencyPrefix + idempotencyKey,
+            lockToken,
+            responseJson,
+            ttl,
+            cancellationToken);
 
-        await _kv.SetAsync(redisKey, CompletedPrefix + responseJson, ttl, cancellationToken).ConfigureAwait(false);
-    }
-
-    public async Task ReleaseAsync(string idempotencyKey, string lockToken, CancellationToken cancellationToken = default)
-    {
-        var redisKey = CacheKeyPrefixes.IdempotencyPrefix + idempotencyKey;
-        var existing = await _kv.GetAsync(redisKey, cancellationToken).ConfigureAwait(false);
-        if (existing == lockToken)
-        {
-            await _kv.DeleteAsync(redisKey, cancellationToken).ConfigureAwait(false);
-        }
-    }
+    public Task ReleaseAsync(string idempotencyKey, string lockToken, CancellationToken cancellationToken = default) =>
+        _kv.ReleaseIdempotencyAsync(
+            CacheKeyPrefixes.IdempotencyPrefix + idempotencyKey,
+            lockToken,
+            cancellationToken);
 
     public async Task<IdempotencyLookup> LookupAsync(string idempotencyKey, CancellationToken cancellationToken = default)
     {
@@ -60,7 +51,7 @@ public sealed class DistributedIdempotencyService : IIdempotencyService
             return new IdempotencyLookup(IdempotencyLookup.IdempotencyState.Missing, null, null);
         }
 
-        if (existing.StartsWith(CompletedPrefix, StringComparison.Ordinal))
+        if (existing.StartsWith(IdempotencyConstants.CompletedPrefix, StringComparison.Ordinal))
         {
             return new IdempotencyLookup(IdempotencyLookup.IdempotencyState.Completed, existing[1..], null);
         }

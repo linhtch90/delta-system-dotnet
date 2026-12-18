@@ -6,6 +6,7 @@ namespace Delta.Cache;
 public sealed class InMemoryDistributedKV : IDistributedKV
 {
     private readonly ConcurrentDictionary<string, Entry> _entries = new(StringComparer.Ordinal);
+    private readonly object _idempotencySync = new();
     private readonly ConcurrentDictionary<string, List<Func<string, Task>>> _subscriptions = new(StringComparer.Ordinal);
     private readonly TimeProvider _timeProvider;
 
@@ -138,6 +139,52 @@ public sealed class InMemoryDistributedKV : IDistributedKV
 
         _entries[key] = new Entry("1", now.Add(window));
         return Task.FromResult((long)(capacity - 1));
+    }
+
+    public Task<string> AcquireIdempotencyAsync(string key, string lockToken, TimeSpan ttl, CancellationToken cancellationToken = default)
+    {
+        lock (_idempotencySync)
+        {
+            var now = _timeProvider.GetUtcNow();
+            if (_entries.TryGetValue(key, out var existing) && (existing.ExpiresAtUtc is null || existing.ExpiresAtUtc > now))
+            {
+                return Task.FromResult(existing.Value);
+            }
+
+            _entries[key] = new Entry(lockToken, now.Add(ttl));
+            return Task.FromResult(IdempotencyConstants.AcquiredPrefix + lockToken);
+        }
+    }
+
+    public Task<bool> CompleteIdempotencyAsync(string key, string lockToken, string responseJson, TimeSpan ttl, CancellationToken cancellationToken = default)
+    {
+        lock (_idempotencySync)
+        {
+            var now = _timeProvider.GetUtcNow();
+            if (_entries.TryGetValue(key, out var existing)
+                && (existing.ExpiresAtUtc is null || existing.ExpiresAtUtc > now)
+                && existing.Value != lockToken
+                && !existing.Value.StartsWith(IdempotencyConstants.CompletedPrefix, StringComparison.Ordinal))
+            {
+                return Task.FromResult(false);
+            }
+
+            _entries[key] = new Entry(IdempotencyConstants.CompletedPrefix + responseJson, now.Add(ttl));
+            return Task.FromResult(true);
+        }
+    }
+
+    public Task<bool> ReleaseIdempotencyAsync(string key, string lockToken, CancellationToken cancellationToken = default)
+    {
+        lock (_idempotencySync)
+        {
+            if (_entries.TryGetValue(key, out var existing) && existing.Value == lockToken)
+            {
+                return Task.FromResult(_entries.TryRemove(key, out _));
+            }
+
+            return Task.FromResult(false);
+        }
     }
 
     private sealed record Entry(string Value, DateTimeOffset? ExpiresAtUtc);

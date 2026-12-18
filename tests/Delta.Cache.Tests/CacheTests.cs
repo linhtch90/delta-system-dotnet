@@ -72,6 +72,18 @@ public sealed class CacheTests
     }
 
     [Fact]
+    public async Task DistributedIdempotency_ConcurrentAcquireHasSingleWinner()
+    {
+        var kv = new InMemoryDistributedKV();
+        var service = new DistributedIdempotencyService(kv);
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 32)
+            .Select(_ => Task.Run(() => service.TryAcquireAsync("race-key"))));
+
+        Assert.Equal(1, results.Count(token => !string.IsNullOrEmpty(token)));
+    }
+
+    [Fact]
     public async Task DistributedIdempotency_WrongOwnerCannotRelease()
     {
         var kv = new InMemoryDistributedKV();

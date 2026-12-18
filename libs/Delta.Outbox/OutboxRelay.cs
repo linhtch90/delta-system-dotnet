@@ -96,7 +96,7 @@ public sealed class OutboxRelayWorker : BackgroundService
     }
 }
 
-public sealed class OutboxRelayCoordinator : IOutboxRelay
+public sealed class OutboxRelayCoordinator<TContext> : IOutboxRelay where TContext : DbContext
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IOutboxEventSink _sink;
@@ -118,7 +118,7 @@ public sealed class OutboxRelayCoordinator : IOutboxRelay
     public async Task<int> RelayOnceAsync(CancellationToken cancellationToken = default)
     {
         using var scope = _scopeFactory.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<DbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<TContext>();
         var now = _timeProvider.GetUtcNow();
         var events = await ClaimBatchAsync(dbContext, now, cancellationToken).ConfigureAwait(false);
         if (events.Count == 0)
@@ -156,18 +156,18 @@ public sealed class OutboxRelayCoordinator : IOutboxRelay
     public async Task<IReadOnlyList<OutboxEventEntity>> ClaimBatchAsync(string lockToken, DateTimeOffset now, CancellationToken cancellationToken = default)
     {
         using var scope = _scopeFactory.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<DbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<TContext>();
         return await ClaimBatchAsync(dbContext, now, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task MarkPublishedAsync(string eventId, DateTimeOffset publishedAt, CancellationToken cancellationToken = default)
     {
         using var scope = _scopeFactory.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<DbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<TContext>();
         await MarkPublishedAsync(dbContext, eventId, publishedAt, cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<IReadOnlyList<OutboxEventEntity>> ClaimBatchAsync(DbContext dbContext, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<OutboxEventEntity>> ClaimBatchAsync(TContext dbContext, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var isPostgres = dbContext.Database.IsNpgsql();
         var claimed = new List<OutboxEventEntity>();
@@ -233,7 +233,7 @@ public sealed class OutboxRelayCoordinator : IOutboxRelay
         }
     }
 
-    private static async Task MarkPublishedAsync(DbContext dbContext, string eventId, DateTimeOffset publishedAt, CancellationToken cancellationToken)
+    private static async Task MarkPublishedAsync(TContext dbContext, string eventId, DateTimeOffset publishedAt, CancellationToken cancellationToken)
     {
         var entity = await dbContext.Set<OutboxEventEntity>()
             .FirstOrDefaultAsync(e => e.EventId == eventId, cancellationToken)
@@ -250,15 +250,16 @@ public sealed class OutboxRelayCoordinator : IOutboxRelay
 
 public static class OutboxServiceCollectionExtensions
 {
-    public static IServiceCollection AddDeltaOutbox(
+    public static IServiceCollection AddDeltaOutbox<TContext>(
         this IServiceCollection services,
         Action<OutboxRelayOptions>? configure = null)
+        where TContext : DbContext
     {
         var options = new OutboxRelayOptions();
         configure?.Invoke(options);
         services.AddSingleton(options);
         services.AddSingleton<ITransactionalOutboxPublisher, TransactionalOutboxPublisher>();
-        services.AddSingleton<IOutboxRelay, OutboxRelayCoordinator>();
+        services.AddSingleton<IOutboxRelay, OutboxRelayCoordinator<TContext>>();
         services.AddHostedService<OutboxRelayWorker>();
         return services;
     }

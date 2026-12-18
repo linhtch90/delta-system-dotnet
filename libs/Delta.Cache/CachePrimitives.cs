@@ -17,6 +17,12 @@ public interface IDistributedKV
     Task<long> EvaluateTokenBucketAsync(string key, int capacity, double refillPerSecond, long cost, TimeSpan window, CancellationToken cancellationToken = default);
 
     Task<long> EvaluateFixedWindowAsync(string key, int capacity, TimeSpan window, CancellationToken cancellationToken = default);
+
+    Task<string> AcquireIdempotencyAsync(string key, string lockToken, TimeSpan ttl, CancellationToken cancellationToken = default);
+
+    Task<bool> CompleteIdempotencyAsync(string key, string lockToken, string responseJson, TimeSpan ttl, CancellationToken cancellationToken = default);
+
+    Task<bool> ReleaseIdempotencyAsync(string key, string lockToken, CancellationToken cancellationToken = default);
 }
 
 public interface IIdempotencyService
@@ -56,13 +62,69 @@ public static class CacheKeyPrefixes
 
 public static class IdempotencyConstants
 {
-    public const string LuaScript = "REDIS LUA: idempotency acquire lock with token and TTL";
+    public const string AcquiredPrefix = "ACQUIRED:";
+    public const string CompletedPrefix = "D";
 
-    public const string CompleteLuaScript = "REDIS LUA: complete idempotency with owner check";
+    public const string LuaScript = """
+        local existing = redis.call('GET', KEYS[1])
+        if existing then
+            return existing
+        end
+        redis.call('SET', KEYS[1], ARGV[1], 'EX', tonumber(ARGV[2]))
+        return 'ACQUIRED:' .. ARGV[1]
+        """;
 
-    public const string ReleaseLuaScript = "REDIS LUA: release idempotency lock with owner check";
+    public const string CompleteLuaScript = """
+        local existing = redis.call('GET', KEYS[1])
+        if existing and existing ~= ARGV[1] and string.sub(existing, 1, 1) ~= 'D' then
+            return 0
+        end
+        redis.call('SET', KEYS[1], 'D' .. ARGV[2], 'EX', tonumber(ARGV[3]))
+        return 1
+        """;
 
-    public const string TokenBucketLuaScript = "REDIS LUA: distributed token bucket";
+    public const string ReleaseLuaScript = """
+        local existing = redis.call('GET', KEYS[1])
+        if existing == ARGV[1] then
+            return redis.call('DEL', KEYS[1])
+        end
+        return 0
+        """;
+
+    public const string TokenBucketLuaScript = """
+        local key = KEYS[1]
+        local capacity = tonumber(ARGV[1])
+        local refillPerSecond = tonumber(ARGV[2])
+        local cost = tonumber(ARGV[3])
+        local windowMillis = tonumber(ARGV[4])
+
+        local nowResult = redis.call('TIME')
+        local nowMillis = tonumber(nowResult[1]) * 1000 + math.floor(tonumber(nowResult[2]) / 1000)
+
+        local bucket = redis.call('HMGET', key, 'tokens', 'updatedAt')
+        local tokens = tonumber(bucket[1])
+        local updatedAt = tonumber(bucket[2])
+
+        if tokens == nil then
+            tokens = capacity
+            updatedAt = nowMillis
+        elseif nowMillis > updatedAt then
+            local elapsedSeconds = (nowMillis - updatedAt) / 1000.0
+            tokens = math.min(capacity, tokens + elapsedSeconds * refillPerSecond)
+            updatedAt = nowMillis
+        end
+
+        if tokens >= cost then
+            tokens = tokens - cost
+            redis.call('HSET', key, 'tokens', tostring(tokens), 'updatedAt', tostring(updatedAt))
+            redis.call('PEXPIRE', key, windowMillis)
+            return 1
+        end
+
+        redis.call('HSET', key, 'tokens', tostring(tokens), 'updatedAt', tostring(updatedAt))
+        redis.call('PEXPIRE', key, windowMillis)
+        return 0
+        """;
 }
 
 public static class RateLimitLua

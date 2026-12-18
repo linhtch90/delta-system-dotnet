@@ -42,7 +42,7 @@ builder.Services.AddSingleton(provider =>
 });
 builder.Services.AddSingleton<IDeltaMessageProducer>(provider => provider.GetRequiredService<KafkaDeltaMessageProducer>());
 builder.Services.AddSingleton<IOutboxEventSink, KafkaOutboxSink>();
-builder.Services.AddDeltaOutbox(options =>
+builder.Services.AddDeltaOutbox<LedgerDbContext>(options =>
 {
     options.RelaysEnabled = builder.Configuration.GetValue("Delta:Outbox:RelaysEnabled", false);
     options.BatchSize = builder.Configuration.GetValue("Delta:Outbox:BatchSize", 100);
