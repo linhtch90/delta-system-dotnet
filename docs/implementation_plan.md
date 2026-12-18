@@ -111,7 +111,22 @@ to confirm completion.
 - `docker compose config`
 - Local end-to-end smoke script (documented)
 
-**Status:** Pending final run at the end of Phase 7.
+**Status:** Complete.
+
+## Phase 9 — Blog Series & Editorial System
+
+- Editorial roadmap, master study guide, glossary, style guide, article and series templates.
+- Evidence protocol and benchmark record template.
+- Blog validation script (`scripts/validate_blog.py`) and CI validation job.
+- Launch set articles:
+  - Series 0 Part 1 — From Monolith to Services
+  - Series 1 Part 1 — Service Boundaries That Hold
+  - Series 2 Part 1 — AsyncLocal, DelegatingHandlers & Correlation
+  - Series 3 Part 1 — Benchmarking Honestly
+- Series index pages for all five series.
+- Remaining 24 planned articles scheduled for the 14-week cadence in the roadmap.
+
+**Status:** Phase 0 and launch set complete; publication cadence planned.
 
 ## Verification Checklist
 
@@ -130,3 +145,4 @@ to confirm completion.
 | Scheduling | Quartz UTC cron triggers | Done |
 | Diagnostics | .NET diagnostics documented + in-process suites | Documented |
 | Docs & agent rules | Present | Done |
+| Blog editorial system and launch set | 4 published, 24 planned | Done |

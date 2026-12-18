@@ -255,6 +255,10 @@ deployment → CI → documentation.
 | [ADR-0001](docs/adr/0001-dotnet10-architecture-and-platform-mapping.md) | .NET 10 platform mapping |
 | [ADR-0002](docs/adr/0002-quartz-net-batch-orchestration.md) | Quartz.NET 4 batch orchestration |
 | [Architecture Deep Dive](docs/architecture/architecture-deep-dive.md) | End-to-end design narrative |
+| [Blog Series Roadmap](docs/blog-series/00-editorial-roadmap.md) | 28-article editorial plan, canonical ownership, and publishing schedule |
+| [Master Study Guide](docs/blog-series/01-mastery-curriculum-and-study-guide.md) | Learning tracks, hands-on labs, and design-defense questions |
+| [Blog Style Guide](docs/blog-series/style-guide.md) | Metadata, evidence, diagram, and review standards |
+| [Glossary](docs/blog-series/glossary.md) | Shared terminology for articles and guides |
 
 ---
 
